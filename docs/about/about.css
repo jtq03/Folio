@@ -84,8 +84,8 @@ a{color:var(--fg-2);text-underline-offset:3px}
 .stat-num{font:600 clamp(5rem,14vw,9rem)/1 var(--font-display);color:var(--fg-headline);display:flex;align-items:flex-start}
 .stat-num small{font-size:.45em;margin-top:.1em}
 .stat figcaption{margin-top:.8rem;line-height:1.5}
-.src{display:inline-flex;align-items:center;gap:6px;margin-top:.7rem;font-size:.875rem;color:var(--fg-2)}
-.src .ic{width:16px;height:16px}
+.src{display:block;margin-top:.7rem;font-size:.875rem;color:var(--fg-2)}
+.src .ic{width:16px;height:16px;vertical-align:-3px;margin-left:4px}
 
 /* segmented tabs */
 .seg{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--bg-sunken);margin-bottom:1.6rem;flex-wrap:wrap}
