@@ -36,15 +36,20 @@
     <a class="brand" href="#top" aria-label="Folio, back to top">
       <span class="wordmark" role="img" aria-label="Folio"><img class="wm-ink" src="../shared/img/logo/folio-wordmark.png" alt="" width="269" height="197"><img class="wm-cream" src="../shared/img/logo/folio-wordmark-cream.png" alt="" width="269" height="197"><svg class="wm-star"><use href="#star"/></svg></span>
     </a>
-    <nav aria-label="Page sections" class="nav-links">
-      <a href="#problem">Why</a>
+    <nav aria-label="Page sections" class="nav-links" id="nav-links">
+      <a href="#problem">The gap</a>
       <a href="#how">How it works</a>
+      <a href="#video">Video</a>
+      <a href="#story">Maya</a>
       <a href="#levels">Levels</a>
       <a href="#try">Try it</a>
-      <a href="#video">Video</a>
+      <a href="#why">Why Folio</a>
       <a href="#team">Team</a>
     </nav>
-    <a class="btn btn-cta btn-sm" href="#try">Try the prototype</a>
+    <div class="nav-end">
+      <a class="btn btn-cta btn-sm nav-cta" href="#try">Try the prototype</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="sr">Menu</span><i></i><i></i><i></i></button>
+    </div>
   </div>
   <div class="progress" aria-hidden="true"><i id="bar"></i></div>
 </header>
@@ -55,7 +60,7 @@
 <section class="hero" aria-labelledby="h-hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow reveal">GBDA 402 · Team 9 · University of Waterloo</p>
+      <p class="eyebrow reveal">GBDA Capstone · Team 9 · University of Waterloo</p>
       <h1 id="h-hero" class="reveal">Your story, <em>carried forward.</em></h1>
       <p class="lede reveal">Folio helps teens with Type 1 diabetes practise independence before they leave paediatric care, then gives adult clinicians a clear picture of them the moment a card is tapped.</p>
       <div class="cta-row reveal">
@@ -84,8 +89,8 @@
     <div class="reveal">
       <p class="eyebrow">The problem</p>
       <h2 id="h-problem">The handoff is where care <em>falls apart.</em></h2>
-      <p>At 18, a young person with diabetes is expected to leave a paediatric team that knows them well and walk into an adult system that has never met them. Nobody hands over what they can already do, what they are still building, or what they want.</p>
-      <p>Folio closes that gap from both sides. The young person builds skills over time. The adult clinic gets the picture on day one.</p>
+      <p>Around 18, the team that knows a teen best steps back. Overnight they are expected to book their own appointments, manage their own medications and explain their own history to strangers.</p>
+      <p>Folio makes sure they never start from zero. The teen builds the skills over time. The next clinic gets the whole picture on day one.</p>
     </div>
     <figure class="stat reveal">
       <div class="stat-num"><span id="count" data-to="47">0</span><small>%</small></div>
@@ -108,7 +113,7 @@
     <div class="head reveal">
       <p class="eyebrow">How it works</p>
       <h2 id="h-how">Three surfaces, <em>one story.</em></h2>
-      <p>Everything shares one data layer. A sign-off in the clinic shows up on the teen's phone and in the adult view. Pick a surface to see what each person gets.</p>
+      <p>An app for the teen, a portal for their care team, and a card that opens it all for the next clinician. One story, always in sync.</p>
     </div>
 
     <div class="seg reveal" role="tablist" aria-label="Folio surfaces" id="surf-tabs">
@@ -198,7 +203,7 @@
         <svg class="mascot-sm" aria-hidden="true"><use href="#mascot"/></svg>
         <span class="play"><svg class="ic"><use href="#i-play"/></svg></span>
         <b>Demo video coming soon</b>
-        <small>The team is still editing. The prototype above is live now.</small>
+        
       </button>
     </div>
   </div>
@@ -210,7 +215,7 @@
     <div class="head reveal">
       <p class="eyebrow">Follow one story</p>
       <h2 id="h-story">Maya, <em>age 13 to 17.</em></h2>
-      <p>Maya is a fictional teen with Type 1 diabetes. Step through four moments to see the whole system work.</p>
+      <p>Meet Maya. Follow her from her very first Folio card to a night in the ER.</p>
     </div>
     <div class="story reveal">
       <ol class="steps" id="steps"></ol>
@@ -225,7 +230,7 @@
     <div class="head reveal">
       <p class="eyebrow">Levels and skills</p>
       <h2 id="h-levels">Ten levels. <em>Pick your style.</em></h2>
-      <p>Every level has its own goal and four skills, and a clinician signs off in person. Teens choose how they see their progress: a plant that grows, stickers to collect, or plain levels. Try each one.</p>
+      <p>Each level has its own goal and four skills. Teens choose how they see their progress, so try all three.</p>
     </div>
     <div class="seg reveal" role="group" aria-label="Progress style" id="lv-mode">
       <button type="button" aria-pressed="true" data-m="plants">Plants</button>
@@ -233,7 +238,6 @@
       <button type="button" aria-pressed="false" data-m="levels">Levels</button>
     </div>
     <div class="lvstage reveal" id="lvstage" data-m="plants" aria-live="polite"></div>
-    <p class="fine reveal">Everything here is pulled straight from the Folio prototype. Teens choose their style during setup and can switch any time.</p>
   </div>
 </section>
 
@@ -243,7 +247,7 @@
     <div class="head reveal">
       <p class="eyebrow">Try it</p>
       <h2 id="h-try">Be the teen, the clinic, <em>then the ER.</em></h2>
-      <p>This is the real prototype running with fictional patients. Pick a role, do the little challenge, then hop to the next one. They share the same data, so what you do in one shows up in the others.</p>
+      <p>Pick a seat and take Folio for a spin.</p>
     </div>
     <div class="demo reveal">
       <div class="demo-nav" role="tablist" aria-label="Pick a role" id="demo-tabs">
@@ -264,33 +268,13 @@
   </div>
 </section>
 
-<!-- ============ DESIGN CHOICES ============ -->
-<section id="why" class="band" aria-labelledby="h-why">
-  <div class="wrap">
-    <div class="head reveal">
-      <p class="eyebrow">Our proposal</p>
-      <h2 id="h-why">Three parts, <em>one handoff.</em></h2>
-      <p>Folio helps young people with a chronic condition prepare for adult care, starting in their early teens. It builds on assessments clinicians already do, so it adds as little work as possible. We are starting with Type 1 diabetes.</p>
-    </div>
-    <div class="parts reveal">
-      <article><span class="pn">1</span><h3>Levels</h3><p>Ten stages of growing independence. The paediatric clinician signs off each one during visits that already happen.</p></article>
-      <article><span class="pn">2</span><h3>Profile</h3><p>One place for key notes from the patient and the care team, with links to hospital records. It includes a "how to work with me" summary in the teen's own words.</p></article>
-      <article><span class="pn">3</span><h3>Card</h3><p>An NFC tap, QR code or Folio ID that opens the profile for any care team. It is the thing that travels with the patient.</p></article>
-    </div>
-    <div class="fit reveal">
-      <div><b>For teens</b><p>Practise real skills at your own pace, see your progress grow, and carry your story with you instead of retelling it.</p></div>
-      <div><b>For paediatric teams</b><p>Sign off skills in the visits you already have. No new forms, just a final confirmation and a handoff note.</p></div>
-      <div><b>For adult clinics and the ER</b><p>Tap a card and read what matters in about a minute: her own words, what she can do on her own, and where she may need support.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="choices" class="band alt" aria-labelledby="h-choices">
+<!-- ============ WHY FOLIO ============ -->
+<section id="why" class="band" aria-labelledby="h-choices">
   <div class="wrap">
     <div class="head reveal">
       <p class="eyebrow">Why Folio</p>
       <h2 id="h-choices">What makes Folio <em>different.</em></h2>
-      <p>A few ideas sit under everything we built. Tap a card to flip it.</p>
+      <p>Six ideas sit under everything we built.</p>
     </div>
     <div class="flips reveal" id="flips"></div>
   </div>
@@ -302,7 +286,7 @@
     <div class="head reveal">
       <p class="eyebrow">Team 9</p>
       <h2 id="h-team">The humans behind <em>the plants.</em></h2>
-      <p>Folio is our GBDA 402 project at the University of Waterloo. Come say hi, ask us anything, or tell us what we got wrong.</p>
+      <p>Folio is our GBDA Capstone project at the University of Waterloo. Come say hi, ask us anything, or chat Folio with us!</p>
     </div>
     <div class="team" id="team-grid"></div>
   </div>
@@ -311,10 +295,20 @@
 </main>
 
 <footer class="foot">
+  <section class="finale" aria-labelledby="h-fin">
+    <div class="wrap">
+      <div class="grow reveal" id="grow" aria-hidden="true"></div>
+      <h2 id="h-fin" class="reveal">Every giant oak started as a <em>tiny sprout.</em></h2>
+      <div class="cta-row reveal">
+        <a class="btn btn-cta" href="#try">Try the prototype <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="btn onDark" href="#video"><svg class="ic"><use href="#i-play"/></svg> Watch the demo</a>
+        <a class="btn onDark" href="#team">Say hi to the team</a>
+      </div>
+    </div>
+  </section>
   <div class="wrap foot-in">
     <span class="wordmark" role="img" aria-label="Folio"><img class="wm-cream" src="../shared/img/logo/folio-wordmark-cream.png" alt="" width="269" height="197"><svg class="wm-star"><use href="#star"/></svg></span>
-    <p>GBDA 402 · Team 9 · University of Waterloo<br>A student prototype. All patient data is fictional.</p>
-    <p class="ai">AI disclosure: AI tools helped build this code and the Figma assets. The research, decisions and design direction are ours.</p>
+    <p>GBDA Capstone · Team 9 · University of Waterloo<br>All patient data in the demo is fictional.</p>
     <a href="#top" class="btn btn-sm onDark">Back to top</a>
   </div>
 </footer>

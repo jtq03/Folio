@@ -175,7 +175,7 @@
       return '<button class="stk" type="button" aria-pressed="' + (id === sid) + '" data-id="' + id + '" style="--r:' + (((k * 7) % 9) - 4) + 'deg" aria-label="' + esc(s2.name) + ', Level ' + F.levelOfSkill(id) + '">' + F.Stickers.art(s2, { px: 104 }) + '</button>';
     }).join('') + '</div>' +
       '<div class="lv-card stk-card"><div class="stk-big">' + F.Stickers.art(sp, { px: 168, label: sp.name }) + '</div><div><p class="meta">Level ' + sk.level + ' sticker · ' + esc(mat.name) + '</p><h3>' + esc(sp.name) + '</h3><p class="quote">' + esc(sp.story) + '</p><p class="small"><b>Earned for:</b> ' + esc(sk.name) + '. ' + esc(sk.can) + '</p><p class="small muted">' + esc(sp.detail || mat.finish) + '. A sticker is yours for good once you earn it.</p></div></div>' +
-      '<p class="small muted sheet-note">A taste of 12 from the 40 stickers, four for every level.</p>';
+      '';
   }
   function levelsView() {
     var i = pick.levels, L = F.LEVELS[i], pips = '';
@@ -186,7 +186,7 @@
       '<div class="lv-card lvl"><div><p class="meta">Level ' + (i + 1) + ' of 10 · ' + esc(L.name) + '</p><div class="pips" role="img" aria-label="Level ' + (i + 1) + ' of 10">' + pips + '</div><h3>' + esc(L.goal) + '</h3><p class="small">' + esc(L.intro) + '</p></div>' +
       '<ul class="skl">' + L.skills.map(function (s, k) {
         return '<li><div><b>' + esc(s.name) + '</b><span class="small muted">' + esc(s.can) + '</span></div><span class="pill ' + STATUS[k][1] + '">' + STATUS[k][0] + '</span></li>';
-      }).join('') + '</ul></div><p class="small muted sheet-note">Example progress. To move up a level, a teen shows 3 of the 4 skills on their own, and a clinician signs off in person.</p>';
+      }).join('') + '</ul></div>';
   }
   function drawLevels() { lvstage.dataset.m = lvMode; lvstage.innerHTML = lvMode === 'plants' ? plantsView() : lvMode === 'stickers' ? stickersView() : levelsView(); }
   if (F && F.LEVELS && F.Stickers) {
@@ -283,6 +283,18 @@
       '<h3>' + esc(p.name) + '</h3>' +
       '<a class="li" href="' + p.url + '" target="_blank" rel="noopener" aria-label="Say hi to ' + esc(p.name) + ' on LinkedIn (opens in a new tab)"><svg class="ic"><use href="#i-in"/></svg>Say hi on LinkedIn</a></article>';
   }).join('');
+
+  /* closing: ten plants grow left to right */
+  $('#grow').innerHTML = Array.apply(null, Array(10)).map(function (_, i) {
+    return '<img style="--i:' + i + ';--w:' + (46 + i * 9) + 'px" src="' + IMG + pad(i + 1) + '.jpg" alt="" width="120" height="120" loading="lazy">';
+  }).join('');
+
+  /* mobile menu */
+  var nt = $('#nav-toggle'), nl = $('#nav-links');
+  function menu(open) { nt.setAttribute('aria-expanded', open); nl.classList.toggle('open', open); }
+  nt.addEventListener('click', function () { menu(nt.getAttribute('aria-expanded') !== 'true'); });
+  nl.addEventListener('click', function (e) { if (e.target.closest('a')) menu(false); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') menu(false); });
 
   watch();
 })();
