@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folio: your story, carried forward</title>
+  <meta name="description" content="Folio helps young people with Type 1 diabetes build the skills for adult care, and gives adult clinics a clear picture the moment a card is tapped. GBDA 402, Team 9.">
+  <meta property="og:title" content="Folio: your story, carried forward">
+  <meta property="og:description" content="A transition-of-care platform for young people moving from paediatric to adult care. Watch the demo, try the prototype, meet the team.">
+  <meta property="og:image" content="../shared/img/plants/10.jpg">
+  <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/tokens.css">
+  <link rel="stylesheet" href="about.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- reusable symbols: the brand star (red is for the star and the mascot only) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="star" viewBox="-30 -30 60 60"><path d="M0 -24V24M-24 0H24M-16.97 -16.97L16.97 16.97M16.97 -16.97L-16.97 16.97" stroke="#CE3B3B" stroke-width="11" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="mascot" viewBox="-32 -32 64 64"><g transform="rotate(-8)"><path d="M0 -24V24M-24 0H24M-16.97 -16.97L16.97 16.97M16.97 -16.97L-16.97 16.97" stroke="#CE3B3B" stroke-width="13" stroke-linecap="round" fill="none"/></g><circle r="13.5" fill="#CE3B3B"/><circle cx="-5" cy="-2.5" r="4.4" fill="#FCF8F1"/><circle cx="5" cy="-2.5" r="4.4" fill="#FCF8F1"/><g class="mascot-pupils"><circle cx="-3.6" cy="-3.9" r="2.1" fill="#2A2420"/><circle cx="6.4" cy="-3.9" r="2.1" fill="#2A2420"/></g><path d="M-3.2 4.6q3.2 2.6 6.4 0" stroke="#2A2420" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M6.5 9.5v8M6.5 6.2v.1M11 17.5v-8M11 12.5c0-2 1.4-3.2 3.1-3.2s2.9 1.1 2.9 3.4v4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-nfc" viewBox="0 0 24 24"><path d="M6 8.5a6 6 0 0 1 0 7M10 6a10 10 0 0 1 0 12M14 3.5a14 14 0 0 1 0 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="nav" id="top">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Folio, back to top">
+      <span class="wordmark" role="img" aria-label="Folio"><img class="wm-ink" src="../shared/img/logo/folio-wordmark.png" alt="" width="269" height="197"><img class="wm-cream" src="../shared/img/logo/folio-wordmark-cream.png" alt="" width="269" height="197"><svg class="wm-star"><use href="#star"/></svg></span>
+    </a>
+    <nav aria-label="Page sections" class="nav-links">
+      <a href="#problem">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#levels">Levels</a>
+      <a href="#try">Try it</a>
+      <a href="#video">Video</a>
+      <a href="#team">Team</a>
+    </nav>
+    <a class="btn btn-cta btn-sm" href="#try">Try the prototype</a>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" aria-labelledby="h-hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">GBDA 402 · Team 9 · University of Waterloo</p>
+      <h1 id="h-hero" class="reveal">Your story, <em>carried forward.</em></h1>
+      <p class="lede reveal">Folio helps young people with Type 1 diabetes build the skills to run their own care, then gives every adult clinician a clear picture of them the moment they tap a card.</p>
+      <div class="cta-row reveal">
+        <a class="btn btn-cta" href="#try">Try the prototype <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="btn" href="#video"><svg class="ic"><use href="#i-play"/></svg> Watch the demo</a>
+      </div>
+      <p class="hint reveal"><svg class="ic"><use href="#i-nfc"/></svg> You got here from a Folio card. That is the whole idea.</p>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="orbit">
+        <svg class="mascot-big"><use href="#mascot"/></svg>
+        <span class="float f1"><img src="../shared/img/plants/01.jpg" alt="" width="120" height="120"></span>
+        <span class="float f2"><img src="../shared/img/plants/04.jpg" alt="" width="120" height="120"></span>
+        <span class="float f3"><img src="../shared/img/plants/07.jpg" alt="" width="120" height="120"></span>
+        <span class="float f4"><img src="../shared/img/plants/10.jpg" alt="" width="120" height="120"></span>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#problem" aria-label="Scroll to the problem"><span></span></a>
+</section>
+
+<!-- ============ PROBLEM ============ -->
+<section id="problem" class="band" aria-labelledby="h-problem">
+  <div class="wrap two">
+    <div class="reveal">
+      <p class="eyebrow">The problem</p>
+      <h2 id="h-problem">The handoff is where care <em>falls apart.</em></h2>
+      <p>At 18, a young person with diabetes is expected to leave a paediatric team that knows them well and walk into an adult system that has never met them. Nobody hands over what they can already do, what they are still building, or what they want.</p>
+      <p>Folio closes that gap from both sides. The young person builds skills over time. The adult clinic gets the picture on day one.</p>
+    </div>
+    <figure class="stat reveal">
+      <div class="stat-num"><span id="count" data-to="47">0</span><small>%</small></div>
+      <figcaption>
+        <strong>of youth with diabetes went more than a year without diabetes care</strong> during the transition to adult services, in an Ontario cohort.
+        <a class="src" href="https://doi.org/10.1111/dme.13782" target="_blank" rel="noopener">Shulman et al. (2018), <i>Diabetic Medicine</i> 35(11) <svg class="ic"><use href="#i-ext"/></svg></a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how" class="band alt" aria-labelledby="h-how">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">How it works</p>
+      <h2 id="h-how">Three surfaces, <em>one story.</em></h2>
+      <p>Everything shares one data layer. A sign-off in the clinic shows up on the teen's phone and in the adult view. Pick a surface to see what each person gets.</p>
+    </div>
+
+    <div class="seg reveal" role="tablist" aria-label="Folio surfaces" id="surf-tabs">
+      <button role="tab" id="t-app" aria-controls="p-app" aria-selected="true">Teen app</button>
+      <button role="tab" id="t-portal" aria-controls="p-portal" aria-selected="false" tabindex="-1">Care team portal</button>
+      <button role="tab" id="t-card" aria-controls="p-card" aria-selected="false" tabindex="-1">Adult care view</button>
+    </div>
+
+    <div class="surf reveal">
+      <!-- teen app -->
+      <div role="tabpanel" id="p-app" aria-labelledby="t-app" class="panel">
+        <div class="panel-copy">
+          <h3>For the young person</h3>
+          <p>A PWA they install on their phone. They see their level, what they can do, what is next, and a plant that grows as they do. The plant is private to them and never tied to glucose.</p>
+          <ul class="ticks">
+            <li>Ten levels, forty skills, one goal at a time</li>
+            <li>Readiness check that suggests, never decides</li>
+            <li>Run my care: reminders, medications, supplies</li>
+            <li>They control what their family sees</li>
+          </ul>
+          <a class="btn btn-sm" href="../app/" target="_blank" rel="noopener">Open the teen app <svg class="ic"><use href="#i-ext"/></svg></a>
+        </div>
+        <div class="mock mock-app" aria-hidden="true">
+          <div class="m-top"><span class="chipx">Level 5</span><span class="m-name">Maya</span></div>
+          <div class="m-plant"><img src="../shared/img/plants/05.jpg" alt="" width="120" height="120"><div><b>Succulent</b><small>Handle highs, lows and sick days</small></div></div>
+          <div class="m-goal voice-patient"><span>My goal</span>Explain my sick day plan to my mum</div>
+          <div class="m-bar"><i style="--w:75%"></i></div>
+          <small class="m-cap">3 of 4 skills on my own</small>
+        </div>
+      </div>
+      <!-- portal -->
+      <div role="tabpanel" id="p-portal" aria-labelledby="t-portal" class="panel" hidden>
+        <div class="panel-copy">
+          <h3>For the paediatric team</h3>
+          <p>A web portal for visits. Sign-offs happen in person, in Visit mode, so the clinician hears the teen's own view before deciding. Handoff notes are structured and shared on purpose.</p>
+          <ul class="ticks">
+            <li>Needs-action-first patient list</li>
+            <li>Visit mode: goal, skills, questions, medication check</li>
+            <li>Sign-off with a note and the red star stamp</li>
+            <li>Cards, access log and insights</li>
+          </ul>
+          <a class="btn btn-sm" href="../" target="_blank" rel="noopener">Open the portal <svg class="ic"><use href="#i-ext"/></svg></a>
+        </div>
+        <div class="mock mock-portal" aria-hidden="true">
+          <div class="m-row head"><span>Patient</span><span>Level</span><span>Status</span></div>
+          <div class="m-row"><span>Maya R.</span><span>5</span><span class="pill ok">On track</span></div>
+          <div class="m-row"><span>Jordan P.</span><span>3</span><span class="pill warn">Needs review</span></div>
+          <div class="m-row"><span>Priya S.</span><span>9</span><span class="pill info">Ready to sign off</span></div>
+          <div class="m-row"><span>Eli T.</span><span>1</span><span class="pill ok">On track</span></div>
+        </div>
+      </div>
+      <!-- adult -->
+      <div role="tabpanel" id="p-card" aria-labelledby="t-card" class="panel" hidden>
+        <div class="panel-copy">
+          <h3>For the adult clinic or ER</h3>
+          <p>Tap the card, or scan its QR code. After a short consent screen, the clinician sees what matters first: allergies, insulin, devices, emergency contact and the young person's own words. Every open is logged and sessions time out.</p>
+          <ul class="ticks">
+            <li>No level numbers, just what they can do on their own</li>
+            <li>Medications above the fold</li>
+            <li>Where they may need support in this visit</li>
+            <li>Drafts are never shown</li>
+          </ul>
+          <a class="btn btn-sm" href="../card/?demo=1" target="_blank" rel="noopener">Open the demo view <svg class="ic"><use href="#i-ext"/></svg></a>
+        </div>
+        <div class="mock mock-adult" aria-hidden="true">
+          <div class="m-top"><b>At a glance</b><span class="chipx">Maya R.</span></div>
+          <div class="m-quote voice-patient">“I get low when I skip lunch. Please ask me, I know my pump.”<small>In Maya's words</small></div>
+          <div class="m-kv"><span>Allergies</span><b>Penicillin</b></div>
+          <div class="m-kv"><span>Insulin</span><b>Pump, rapid-acting</b></div>
+          <div class="m-kv"><span>Emergency contact</span><b>Parent, Call</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAYA'S STORY (interactive) ============ -->
+<section id="story" class="band" aria-labelledby="h-story">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Follow one story</p>
+      <h2 id="h-story">Maya's <em>handoff.</em></h2>
+      <p>Maya is fictional. Step through her journey.</p>
+    </div>
+
+    <div class="story reveal">
+      <ol class="steps" id="steps">
+        <li><button class="step on" data-i="0" aria-current="step"><b>1</b> She builds skills</button></li>
+        <li><button class="step" data-i="1"><b>2</b> Her team signs off, in person</button></li>
+        <li><button class="step" data-i="2"><b>3</b> She taps her card at adult care</button></li>
+      </ol>
+      <div class="stage" id="stage" data-i="0">
+        <div class="scene s0" aria-live="polite">
+          <div class="plant-grow"><img src="../shared/img/plants/05.jpg" alt="Succulent plant with a happy face" width="160" height="160"></div>
+          <div class="scene-copy"><h3>Practice counts</h3><p>Maya logs practice, reads guides and runs her care tasks. Her plant grows a leaf. Nothing ever shrinks, and it is never about her glucose.</p>
+            <div class="skills"><span class="sk on"><svg class="ic"><use href="#i-check"/></svg>Sick day plan</span><span class="sk on"><svg class="ic"><use href="#i-check"/></svg>Treat a low</span><span class="sk on"><svg class="ic"><use href="#i-check"/></svg>Check ketones</span><span class="sk">Call for help</span></div></div>
+        </div>
+        <div class="scene s1">
+          <div class="stamp-wrap"><svg class="stamp-star"><use href="#star"/></svg><span class="stamp-text">Signed off</span></div>
+          <div class="scene-copy"><h3>A person signs it, not an algorithm</h3><p>In Visit mode her clinician reads Maya's own view, checks her medications, and signs off Level 5 with a note. Maya sees the celebration on her phone.</p></div>
+        </div>
+        <div class="scene s2">
+          <div class="tapcard"><div class="tc-front"><span class="wordmark"><img class="wm-cream" src="../shared/img/logo/folio-wordmark-cream.png" alt="" width="269" height="197"><svg class="wm-star"><use href="#star"/></svg></span><small>Folio ID</small></div><i class="ripple"></i><i class="ripple r2"></i></div>
+          <div class="scene-copy"><h3>The ER already knows her</h3><p>Tap, scan or open the link. A consent screen, then allergies, insulin, devices and Maya's own words. The open is logged, and the session times out.</p>
+            <a class="btn btn-sm" href="../card/?demo=1" target="_blank" rel="noopener">See what the clinic sees <svg class="ic"><use href="#i-ext"/></svg></a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEVELS ============ -->
+<section id="levels" class="band alt" aria-labelledby="h-levels">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Levels and skills</p>
+      <h2 id="h-levels">Ten levels. One plant <em>for each.</em></h2>
+      <p>Every level has its own goal and four skills. A clinician signs off when the teen has enough on their own. Tap a plant to meet it.</p>
+    </div>
+    <div class="garden reveal" id="garden" role="group" aria-label="Choose a level"></div>
+    <div class="lv-card reveal" id="lv" aria-live="polite"></div>
+    <p class="fine reveal">The level system is a proposal. A diabetes educator still needs to review the skills and the wording.</p>
+  </div>
+</section>
+
+<!-- ============ TRY IT ============ -->
+<section id="try" class="band" aria-labelledby="h-try">
+  <div class="wrap two try">
+    <div class="reveal">
+      <p class="eyebrow">Try it</p>
+      <h2 id="h-try">It is a real, <em>working prototype.</em></h2>
+      <p>Not screenshots. Everything below runs in your browser with fictional demo data, so poke at it.</p>
+      <ul class="links">
+        <li><a class="lk" href="../app/" target="_blank" rel="noopener"><b>Teen app</b><span>Install it on your phone with Add to Home Screen</span><svg class="ic"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="lk" href="../" target="_blank" rel="noopener"><b>Care team portal</b><span>Start a visit with Maya and sign her off</span><svg class="ic"><use href="#i-arrow"/></svg></a></li>
+        <li><a class="lk" href="../card/?demo=1" target="_blank" rel="noopener"><b>Adult care view</b><span>What an ER sees after a card tap</span><svg class="ic"><use href="#i-arrow"/></svg></a></li>
+      </ul>
+    </div>
+    <div class="phone-wrap reveal">
+      <div class="phone">
+        <div class="phone-screen" id="phone">
+          <button class="phone-start" id="phone-go" type="button">
+            <svg class="mascot-sm" aria-hidden="true"><use href="#mascot"/></svg>
+            <b>Tap to try the teen app here</b>
+            <small>Loads the live prototype</small>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEO ============ -->
+<section id="video" class="band dark" aria-labelledby="h-video">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Demo video</p>
+      <h2 id="h-video">See Folio <em>in action.</em></h2>
+    </div>
+    <div class="video reveal" id="video-box">
+      <!-- Placeholder until the YouTube link exists. Set VIDEO_ID in about.js and it swaps itself. -->
+      <button class="video-ph" id="video-ph" type="button" aria-label="Video coming soon">
+        <svg class="mascot-sm" aria-hidden="true"><use href="#mascot"/></svg>
+        <span class="play"><svg class="ic"><use href="#i-play"/></svg></span>
+        <b>Demo video coming soon</b>
+        <small>The team is still editing. The prototype above is live now.</small>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESIGN CHOICES ============ -->
+<section id="why" class="band" aria-labelledby="h-why">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Our proposal</p>
+      <h2 id="h-why">Choices we made, <em>and why.</em></h2>
+      <p>These came out of interviews, classroom tests and instructor critique. Tap a card to flip it.</p>
+    </div>
+    <div class="flips reveal" id="flips"></div>
+  </div>
+</section>
+
+<!-- ============ HONEST ============ -->
+<section id="honest" class="band alt" aria-labelledby="h-honest">
+  <div class="wrap two">
+    <div class="reveal">
+      <p class="eyebrow">Straight talk</p>
+      <h2 id="h-honest">What this is, and <em>what it is not yet.</em></h2>
+      <p>We would rather tell you than have you find out.</p>
+    </div>
+    <ul class="honest reveal">
+      <li><b>Prototype only.</b> No backend and no real sign-in. Everything is fictional and stored in your browser.</li>
+      <li><b>Levels are a proposal.</b> The curriculum needs review by a diabetes educator before anyone relies on it.</li>
+      <li><b>Not legal advice.</b> The Ontario consent rules (PHIPA, Health Care Consent Act) need a legal check before real use.</li>
+      <li><b>Type 1 diabetes first.</b> It is our condition package for now. Others could follow.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ TEAM ============ -->
+<section id="team" class="band team-band" aria-labelledby="h-team">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Team 9</p>
+      <h2 id="h-team">Four people, one <em>very big plant.</em></h2>
+      <p>Folio is our GBDA 402 capstone at the University of Waterloo. Say hello, ask us anything, or tell us what we got wrong.</p>
+    </div>
+    <div class="team" id="team-grid"></div>
+    <p class="fine reveal">Want the nerdy details? <a href="https://github.com/jtq03/Folio" target="_blank" rel="noopener">The code is on GitHub</a>, and the <a href="https://www.figma.com/design/zBltXrF40skJfuYEPxPjvn/Folio-Brand-Package--GBDA-402-Team-9-?node-id=390-4" target="_blank" rel="noopener">service blueprint and brand package are in Figma</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="wordmark" role="img" aria-label="Folio"><img class="wm-cream" src="../shared/img/logo/folio-wordmark-cream.png" alt="" width="269" height="197"><svg class="wm-star"><use href="#star"/></svg></span>
+    <p>GBDA 402 · Team 9 · University of Waterloo<br>A student prototype. All patient data is fictional.</p>
+    <p class="ai">AI disclosure: AI tools helped build this code and the Figma assets. The research, decisions and design direction are ours.</p>
+    <a href="#top" class="btn btn-sm onDark">Back to top</a>
+  </div>
+</footer>
+
+<script src="about.js"></script>
+</body>
+</html>
