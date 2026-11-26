@@ -14,7 +14,7 @@ Plain static site, no build, no framework. Reason: the repo deploys `docs/` stra
 - `docs/index.html` is the portal entry (the main site). `docs/portal/`: `portal.js` is the binder-tab shell and route table. `pages/*.js` each set `F.Pages.x` returning `{title, html}`
 - `docs/app`: patient PWA (manifest.webmanifest, sw.js, icons, app.js)
 - `docs/card`: adult care view (token query, demo mode, session timeout, access logging)
-- `docs/about`: the booth landing page (QR and business card target, URL /about/). `index.html`, `about.css`, `about.js`. Team, video id and design-choice cards are plain arrays at the top of `about.js`. Team photos go in `about/img/team/`
+- `docs/about`: the booth landing page (QR and business card target, URL /about/). `index.html`, `about.css`, `about.js`. Team (photos in `about/img/team/`), video id and quotes are plain arrays at the top of `about.js`. The Try it section embeds the live app, portal and adult view in a device frame and seeds Maya and Dr. Okafor in localStorage if the browser has no sign-in. No Figma or GitHub links on the page by request. Content comes from the MVP report
 - `notes/`: the first-run walkthrough and change plan (participant codes only, no names)
 - `design-system/plants/`: the full-size v4 plant images (01 to 10). The site does not load them. It uses small JPG copies in `docs/shared/img/plants/`
 

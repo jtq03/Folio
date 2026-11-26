@@ -41,6 +41,7 @@
       <a href="#levels">Levels</a>
       <a href="#try">Try it</a>
       <a href="#video">Video</a>
+      <a href="#research">Research</a>
       <a href="#team">Team</a>
     </nav>
     <a class="btn btn-cta btn-sm" href="#try">Try the prototype</a>
@@ -56,7 +57,7 @@
     <div class="hero-copy">
       <p class="eyebrow reveal">GBDA 402 · Team 9 · University of Waterloo</p>
       <h1 id="h-hero" class="reveal">Your story, <em>carried forward.</em></h1>
-      <p class="lede reveal">Folio helps young people with Type 1 diabetes build the skills to run their own care, then gives every adult clinician a clear picture of them the moment they tap a card.</p>
+      <p class="lede reveal">Folio helps teens with Type 1 diabetes practise independence before they leave paediatric care, then gives adult clinicians a clear picture of them the moment a card is tapped.</p>
       <div class="cta-row reveal">
         <a class="btn btn-cta" href="#try">Try the prototype <svg class="ic"><use href="#i-arrow"/></svg></a>
         <a class="btn" href="#video"><svg class="ic"><use href="#i-play"/></svg> Watch the demo</a>
@@ -93,6 +94,11 @@
         <a class="src" href="https://doi.org/10.1111/dme.13782" target="_blank" rel="noopener">Shulman et al. (2018), <i>Diabetic Medicine</i> 35(11) <svg class="ic"><use href="#i-ext"/></svg></a>
       </figcaption>
     </figure>
+  </div>
+  <div class="wrap quotes reveal" aria-label="What we heard in interviews">
+    <p class="eyebrow">What we heard</p>
+    <div class="q-stage" id="q-stage" aria-live="polite"></div>
+    <div class="q-dots" id="q-dots" role="group" aria-label="Choose a quote"></div>
   </div>
 </section>
 
@@ -184,32 +190,12 @@
   <div class="wrap">
     <div class="head reveal">
       <p class="eyebrow">Follow one story</p>
-      <h2 id="h-story">Maya's <em>handoff.</em></h2>
-      <p>Maya is fictional. Step through her journey.</p>
+      <h2 id="h-story">Maya, <em>age 13 to 17.</em></h2>
+      <p>Maya is a fictional teen with Type 1 diabetes. Step through four moments to see the whole system work.</p>
     </div>
-
     <div class="story reveal">
-      <ol class="steps" id="steps">
-        <li><button class="step on" data-i="0" aria-current="step"><b>1</b> She builds skills</button></li>
-        <li><button class="step" data-i="1"><b>2</b> Her team signs off, in person</button></li>
-        <li><button class="step" data-i="2"><b>3</b> She taps her card at adult care</button></li>
-      </ol>
-      <div class="stage" id="stage" data-i="0">
-        <div class="scene s0" aria-live="polite">
-          <div class="plant-grow"><img src="../shared/img/plants/05.jpg" alt="Succulent plant with a happy face" width="160" height="160"></div>
-          <div class="scene-copy"><h3>Practice counts</h3><p>Maya logs practice, reads guides and runs her care tasks. Her plant grows a leaf. Nothing ever shrinks, and it is never about her glucose.</p>
-            <div class="skills"><span class="sk on"><svg class="ic"><use href="#i-check"/></svg>Sick day plan</span><span class="sk on"><svg class="ic"><use href="#i-check"/></svg>Treat a low</span><span class="sk on"><svg class="ic"><use href="#i-check"/></svg>Check ketones</span><span class="sk">Call for help</span></div></div>
-        </div>
-        <div class="scene s1">
-          <div class="stamp-wrap"><svg class="stamp-star"><use href="#star"/></svg><span class="stamp-text">Signed off</span></div>
-          <div class="scene-copy"><h3>A person signs it, not an algorithm</h3><p>In Visit mode her clinician reads Maya's own view, checks her medications, and signs off Level 5 with a note. Maya sees the celebration on her phone.</p></div>
-        </div>
-        <div class="scene s2">
-          <div class="tapcard"><div class="tc-front"><span class="wordmark"><img class="wm-cream" src="../shared/img/logo/folio-wordmark-cream.png" alt="" width="269" height="197"><svg class="wm-star"><use href="#star"/></svg></span><small>Folio ID</small></div><i class="ripple"></i><i class="ripple r2"></i></div>
-          <div class="scene-copy"><h3>The ER already knows her</h3><p>Tap, scan or open the link. A consent screen, then allergies, insulin, devices and Maya's own words. The open is logged, and the session times out.</p>
-            <a class="btn btn-sm" href="../card/?demo=1" target="_blank" rel="noopener">See what the clinic sees <svg class="ic"><use href="#i-ext"/></svg></a></div>
-        </div>
-      </div>
+      <ol class="steps" id="steps"></ol>
+      <div class="stage" id="stage" data-i="0" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -228,28 +214,71 @@
   </div>
 </section>
 
-<!-- ============ TRY IT ============ -->
-<section id="try" class="band" aria-labelledby="h-try">
-  <div class="wrap two try">
-    <div class="reveal">
-      <p class="eyebrow">Try it</p>
-      <h2 id="h-try">It is a real, <em>working prototype.</em></h2>
-      <p>Not screenshots. Everything below runs in your browser with fictional demo data, so poke at it.</p>
-      <ul class="links">
-        <li><a class="lk" href="../app/" target="_blank" rel="noopener"><b>Teen app</b><span>Install it on your phone with Add to Home Screen</span><svg class="ic"><use href="#i-arrow"/></svg></a></li>
-        <li><a class="lk" href="../" target="_blank" rel="noopener"><b>Care team portal</b><span>Start a visit with Maya and sign her off</span><svg class="ic"><use href="#i-arrow"/></svg></a></li>
-        <li><a class="lk" href="../card/?demo=1" target="_blank" rel="noopener"><b>Adult care view</b><span>What an ER sees after a card tap</span><svg class="ic"><use href="#i-arrow"/></svg></a></li>
-      </ul>
+<!-- ============ BEFORE / AFTER ============ -->
+<section id="redesign" class="band" aria-labelledby="h-re">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">We broke our first design</p>
+      <h2 id="h-re">Doctors could not read <em>"Level 4 of 10."</em></h2>
+      <p>Six classmates role-played adult doctors and had one minute with our first dashboard. They were confused by the level number and could not tell what mattered most. So we rebuilt the adult view around plain words.</p>
     </div>
-    <div class="phone-wrap reveal">
-      <div class="phone">
-        <div class="phone-screen" id="phone">
-          <button class="phone-start" id="phone-go" type="button">
-            <svg class="mascot-sm" aria-hidden="true"><use href="#mascot"/></svg>
-            <b>Tap to try the teen app here</b>
-            <small>Loads the live prototype</small>
-          </button>
+    <div class="seg reveal" role="group" aria-label="Adult view version" id="ba-seg">
+      <button type="button" aria-pressed="true" data-v="before">First version</button>
+      <button type="button" aria-pressed="false" data-v="after">What we built next</button>
+    </div>
+    <div class="ba reveal" id="ba" data-v="before">
+      <div class="ba-pane" data-pane="before">
+        <div class="wire">
+          <div class="w-card"><small>Patient</small><b>Level 4 of 10 &middot; Contributor</b></div>
+          <div class="w-grid"><div class="w-card"><small>Records</small><span class="bar"></span><span class="bar"></span></div><div class="w-card"><small>Skills at Level 4</small><span class="bar"></span><span class="bar"></span></div><div class="w-card"><small>Levels 1 to 10</small><span class="bar"></span></div></div>
+          <div class="w-card dim"><small>In Maya's words</small><span class="bar"></span></div>
         </div>
+        <ul class="issues">
+          <li><b>Level 4 of 10 meant nothing</b> without an explanation</li>
+          <li><b>Every card had the same weight,</b> so nothing stood out</li>
+          <li><b>Maya's own words sat at the bottom</b> and testers wanted them first</li>
+        </ul>
+      </div>
+      <div class="ba-pane" data-pane="after">
+        <div class="wire good">
+          <div class="w-card voice-patient"><small>In Maya's words</small><b>Her own words, first</b></div>
+          <div class="w-card"><small>Name, age, conditions</small><b>A quick summary at the top</b></div>
+          <div class="w-grid"><div class="w-card"><small>What Maya can do on her own</small><span class="bar ok"></span><span class="bar ok"></span></div><div class="w-card"><small>Still working on</small><span class="bar"></span></div><div class="w-card"><small>Where she may need support in this visit</small><span class="bar"></span></div></div>
+          <div class="w-card"><small>Contacts and notes, labelled by who wrote them</small><span class="bar"></span></div>
+        </div>
+        <ul class="issues good">
+          <li><b>Plain statements replace level numbers</b></li>
+          <li><b>The card is tapped at reception,</b> so the profile is open before the doctor walks in</li>
+          <li><b>Every note shows who wrote it and when</b></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine reveal">After the redesign, a young adult with Type 1 diabetes read the view by text, found the key information first, listed what Maya can do alone, and rated it 4 out of 5 for ease. One reviewer. We still need to test it with practising clinicians.</p>
+  </div>
+</section>
+
+<!-- ============ TRY IT ============ -->
+<section id="try" class="band alt" aria-labelledby="h-try">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Try it</p>
+      <h2 id="h-try">Be the teen, the clinic, <em>then the ER.</em></h2>
+      <p>This is the real prototype running with fictional patients. Pick a role, do the little challenge, then hop to the next one. They share the same data, so what you do in one shows up in the others.</p>
+    </div>
+    <div class="demo reveal">
+      <div class="demo-nav" role="tablist" aria-label="Pick a role" id="demo-tabs">
+        <button role="tab" id="d-app" aria-selected="true" aria-controls="demo-stage" data-k="app"><span class="n">1</span><span><b>Be Maya</b><small>Teen app</small></span></button>
+        <button role="tab" id="d-portal" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-k="portal"><span class="n">2</span><span><b>Be her clinician</b><small>Care team portal</small></span></button>
+        <button role="tab" id="d-card" aria-selected="false" aria-controls="demo-stage" tabindex="-1" data-k="card"><span class="n">3</span><span><b>Be the ER doctor</b><small>Adult care view</small></span></button>
+        <div class="challenge" id="challenge" aria-live="polite"></div>
+      </div>
+      <div class="demo-stage" id="demo-stage" role="tabpanel" data-k="app">
+        <div class="dev" id="dev">
+          <div class="dev-screen" id="dev-screen">
+            <div class="dev-load" id="dev-load"><svg class="mascot-sm" aria-hidden="true"><use href="#mascot"/></svg><b>Waking up the prototype</b></div>
+          </div>
+        </div>
+        <a class="btn btn-sm full" id="dev-open" href="../app/" target="_blank" rel="noopener">Open full screen <svg class="ic"><use href="#i-ext"/></svg></a>
       </div>
     </div>
   </div>
@@ -279,10 +308,42 @@
   <div class="wrap">
     <div class="head reveal">
       <p class="eyebrow">Our proposal</p>
-      <h2 id="h-why">Choices we made, <em>and why.</em></h2>
-      <p>These came out of interviews, classroom tests and instructor critique. Tap a card to flip it.</p>
+      <h2 id="h-why">Three parts, <em>one handoff.</em></h2>
+      <p>Folio is an optional transition program that paediatric hospitals offer to youth with chronic illness, starting in their early teens. It builds on assessments clinicians already do, so it adds as little work as possible.</p>
+    </div>
+    <div class="parts reveal">
+      <article><span class="pn">1</span><h3>Levels</h3><p>Ten stages of growing independence. The paediatric clinician signs off each one during visits that already happen.</p></article>
+      <article><span class="pn">2</span><h3>Profile</h3><p>One place for key notes from the patient and the care team, with links to hospital records. It includes a "how to work with me" summary in the teen's own words.</p></article>
+      <article><span class="pn">3</span><h3>Card</h3><p>An NFC tap, QR code or Folio ID that opens the profile for any care team. It is the thing that travels with the patient.</p></article>
+    </div>
+    <div class="fit reveal">
+      <div><b>Who uses it</b><p>Licensed by paediatric hospital programs. Free for youth, families and clinicians to use.</p></div>
+      <div><b>Where we start</b><p>Type 1 diabetes, in Ontario's 35 paediatric diabetes programs that look after more than 8,000 children and youth.</p></div>
+      <div><b>How we would prove it</b><p>A pilot at one partner hospital, measuring minutes per sign-off, how long adult providers take to find key information, and how many youth see an adult provider within six months.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="choices" class="band alt" aria-labelledby="h-choices">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Choices we made</p>
+      <h2 id="h-choices">Every feature has a <em>reason.</em></h2>
+      <p>Each one came from something we heard or watched someone struggle with. Tap a card to flip it.</p>
     </div>
     <div class="flips reveal" id="flips"></div>
+  </div>
+</section>
+
+<!-- ============ RESEARCH ============ -->
+<section id="research" class="band" aria-labelledby="h-res">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">How we got here</p>
+      <h2 id="h-res">Twelve people, <em>and a lot of changed minds.</em></h2>
+      <p>We interviewed a paediatrician, a family doctor, a nurse, a patient experience specialist and a young adult with Type 1 diabetes, and tested with classmates. Our instructor and our AI practice personas are not counted as participants.</p>
+    </div>
+    <ol class="tl reveal" id="tl"></ol>
   </div>
 </section>
 
@@ -295,10 +356,10 @@
       <p>We would rather tell you than have you find out.</p>
     </div>
     <ul class="honest reveal">
-      <li><b>Prototype only.</b> No backend and no real sign-in. Everything is fictional and stored in your browser.</li>
-      <li><b>Levels are a proposal.</b> The curriculum needs review by a diabetes educator before anyone relies on it.</li>
-      <li><b>Not legal advice.</b> The Ontario consent rules (PHIPA, Health Care Consent Act) need a legal check before real use.</li>
-      <li><b>Type 1 diabetes first.</b> It is our condition package for now. Others could follow.</li>
+      <li><b>It is a prototype.</b> No backend and no real sign-in. Everything is fictional and stored in your browser.</li>
+      <li><b>Our research is small.</b> We recruited mostly through friends and family. Only one participant had Type 1 diabetes, and we did not hear from parents or anyone under 18.</li>
+      <li><b>Clinicians have not tested it yet.</b> Testing with practising clinicians comes next, and the ten levels still need validating.</li>
+      <li><b>Open questions remain:</b> records integration, privacy, consent, lost cards, and what role parents should have after 18.</li>
     </ul>
   </div>
 </section>
@@ -308,11 +369,10 @@
   <div class="wrap">
     <div class="head reveal">
       <p class="eyebrow">Team 9</p>
-      <h2 id="h-team">Four people, one <em>very big plant.</em></h2>
-      <p>Folio is our GBDA 402 capstone at the University of Waterloo. Say hello, ask us anything, or tell us what we got wrong.</p>
+      <h2 id="h-team">The humans behind <em>the plants.</em></h2>
+      <p>Folio is our GBDA 402 project at the University of Waterloo. Come say hi, ask us anything, or tell us what we got wrong.</p>
     </div>
     <div class="team" id="team-grid"></div>
-    <p class="fine reveal">Want the nerdy details? <a href="https://github.com/jtq03/Folio" target="_blank" rel="noopener">The code is on GitHub</a>, and the <a href="https://www.figma.com/design/zBltXrF40skJfuYEPxPjvn/Folio-Brand-Package--GBDA-402-Team-9-?node-id=390-4" target="_blank" rel="noopener">service blueprint and brand package are in Figma</a>.</p>
   </div>
 </section>
 
