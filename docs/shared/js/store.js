@@ -63,6 +63,12 @@
       if (Array.isArray(st.access) && Array.isArray(F.SEED.access)) F.SEED.access.forEach(function (a) { if (a.pid && /^p(8|9|10|11)$/.test(a.pid) && !st.access.some(function (x) { return x.id === a.id; })) st.access.push(JSON.parse(JSON.stringify(a))); });
       st.mig.v6 = true;
     }
+    /* Team characters: Sam, Amber, Lauren and Jake now have avatars that look like them. Saved copies that still carry the old
+       default character (and no photo) are switched. A photo or a character someone picked is left alone. */
+    if (Array.isArray(st.patients)) {
+      var TEAM_AV = { p8: ['a1', 'a9'], p9: ['a2', 'a10'], p10: ['a6', 'a11'], p11: ['a7', 'a12'] };
+      st.patients.forEach(function (p) { var t = TEAM_AV[p.id]; if (t && !p.photo && p.avatar === t[0]) p.avatar = t[1]; });
+    }
     /* Level system v2: requiredSkills used to mean "of 5 areas" (default 4 of 5). It now means "of the 4 skills in the
        current level" (default 3 of 4). program.rule marks the converted record, so this runs once even across devices.
        Patient skill maps are upgraded per patient in F.defaults (F.upgradeSkills). */

@@ -781,6 +781,8 @@ window.Folio = window.Folio || {};
   /* ---------- v2 additions: program settings, team, cards, access log, resources ---------- */
   F.SEED.v = 2;
   var AVP = { p1: 'a3', p2: 'a5', p3: 'a2', p4: 'a7', p5: 'a1', p6: 'a4', p7: 'a6', p8: 'a1', p9: 'a2', p10: 'a6', p11: 'a7' };
+  /* The four team members' own characters (white, matching their real hair): Sam a9, Amber a10, Lauren a11, Jake a12 */
+  AVP.p8 = 'a9'; AVP.p9 = 'a10'; AVP.p10 = 'a11'; AVP.p11 = 'a12';
   F.SEED.patients.forEach(function (p) { p.avatar = AVP[p.id] || 'a1'; p.photo = ''; });
   F.SEED.program = { requiredSkills: 4, minMonths: 3, inPerson: true };
   F.SEED.me = 'u1';

@@ -155,39 +155,56 @@
     sio.observe(stage);
   }
 
-  /* levels garden. Names and goals match Folio's level system (docs/shared/js/data.js). */
-  var LV = [
-    ['Observer', 'Tiny sprout', 'Learn your condition', 'Curious, a bit sleepy, asks what everything is'],
-    ['Learner', 'Seedling', 'Know your daily routine', 'Asks why about everything, likes a routine'],
-    ['Participant', 'Clover', 'Use your insulin and devices', 'Hands-on and a little bit lucky, but mostly practised'],
-    ['Contributor', 'Mini cactus', 'Balance food and activity', 'Tough on the outside, plans every snack'],
-    ['Partner', 'Succulent', 'Handle highs, lows and sick days', 'Calm in a storm, always keeps a backup'],
-    ['Manager', 'Fern', 'Speak up and book your visits', 'Unfurls slowly, then speaks up'],
-    ['Leader', 'Monstera', 'Fit diabetes into your life', 'Big leaves, big plans, fits in anywhere'],
-    ['Navigator', 'Palm', 'Run your supplies, records and coverage', 'Travels well and always knows where the supplies are'],
-    ['Planner', 'Pine', 'Take charge of privacy and consent', 'Evergreen, private and very good at boundaries'],
-    ['Owner', 'Giant oak', 'Move to adult care and own it', 'Deep roots, wide shade, room for everyone']
-  ];
-  var garden = $('#garden'), lv = $('#lv');
-  garden.innerHTML = LV.map(function (l, i) {
-    return '<button class="pl" type="button" aria-pressed="false" data-i="' + i + '" aria-label="Level ' + (i + 1) + ', ' + esc(l[1]) + '"><img src="' + IMG + pad(i + 1) + '.jpg" alt="" loading="lazy" width="120" height="120"><i>' + (i + 1) + '</i></button>';
-  }).join('');
-  function showLevel(i) {
-    var l = LV[i];
-    $$('.pl', garden).forEach(function (b, k) { b.setAttribute('aria-pressed', k === i); });
-    lv.innerHTML = '<img src="' + IMG + pad(i + 1) + '.jpg" alt="' + esc(l[1]) + ' plant with a face" width="140" height="140">' +
-      '<div><p class="meta">Level ' + (i + 1) + ' · ' + esc(l[0]) + '</p><h3>' + esc(l[1]) + ': ' + esc(l[2]) + '</h3><p class="quote">' + esc(l[3]) + '</p></div>';
+  /* Levels: three progress styles, all drawn from the real Folio data (data.js and the sticker art from the app). */
+  var F = window.Folio;
+  var BEST = ['L1-03', 'L1-04', 'L2-03', 'L3-03', 'L4-01', 'L4-02', 'L5-01', 'L5-02', 'L6-01', 'L7-02', 'L9-02', 'L10-04'];
+  var lvstage = $('#lvstage'), lvMode = 'plants', pick = { plants: 4, levels: 4, stickers: 'L5-01' };
+  var STATUS = [['On my own', 'ok'], ['On my own', 'ok'], ['With help', 'info'], ['Learning', 'warn']];
+  function paraTrim(t, n) { return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; }
+  function plantsView() {
+    var i = pick.plants, L = F.LEVELS[i], pl = L.plant;
+    return '<div class="garden" role="group" aria-label="Choose a level">' + F.LEVELS.map(function (l, k) {
+      return '<button class="pl" type="button" aria-pressed="' + (k === i) + '" data-i="' + k + '" aria-label="Level ' + (k + 1) + ', ' + esc(l.plant.name) + '"><img src="' + IMG + pad(k + 1) + '.jpg" alt="" loading="lazy" width="120" height="120"><i>' + (k + 1) + '</i></button>';
+    }).join('') + '</div>' +
+      '<div class="lv-card"><img src="' + IMG + pad(i + 1) + '.jpg" alt="' + esc(pl.name) + ' plant with a face" width="140" height="140"><div><p class="meta">Level ' + (i + 1) + ' · ' + esc(pl.name) + '</p><h3>' + esc(pl.nick) + '</h3><p class="quote">' + esc(pl.trait) + '</p><p class="small">' + esc(pl.story) + '</p><p class="small muted">This plant arrives when Level ' + (i + 1) + ' is signed off. Nothing ever shrinks.</p></div></div>';
   }
-  garden.addEventListener('click', function (e) { var b = e.target.closest('.pl'); if (b) showLevel(+b.dataset.i); });
-  showLevel(4);
-
-  /* before / after */
-  var ba = $('#ba');
-  $('#ba-seg').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    $$('#ba-seg button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    ba.dataset.v = b.dataset.v;
-  });
+  function stickersView() {
+    var sid = pick.stickers, sp = F.Stickers.spec(sid), sk = F.SKILL_BY_ID[sid], mat = F.Stickers.MATERIALS[sp.material];
+    return '<div class="sheet" role="group" aria-label="Choose a sticker">' + BEST.map(function (id, k) {
+      var s2 = F.Stickers.spec(id);
+      return '<button class="stk" type="button" aria-pressed="' + (id === sid) + '" data-id="' + id + '" style="--r:' + (((k * 7) % 9) - 4) + 'deg" aria-label="' + esc(s2.name) + ', Level ' + F.levelOfSkill(id) + '">' + F.Stickers.art(s2, { px: 104 }) + '</button>';
+    }).join('') + '</div>' +
+      '<div class="lv-card stk-card"><div class="stk-big">' + F.Stickers.art(sp, { px: 168, label: sp.name }) + '</div><div><p class="meta">Level ' + sk.level + ' sticker · ' + esc(mat.name) + '</p><h3>' + esc(sp.name) + '</h3><p class="quote">' + esc(sp.story) + '</p><p class="small"><b>Earned for:</b> ' + esc(sk.name) + '. ' + esc(sk.can) + '</p><p class="small muted">' + esc(sp.detail || mat.finish) + '. A sticker is yours for good once you earn it.</p></div></div>' +
+      '<p class="small muted sheet-note">A taste of 12 from the 40 stickers, four for every level.</p>';
+  }
+  function levelsView() {
+    var i = pick.levels, L = F.LEVELS[i], pips = '';
+    for (var k = 1; k <= 10; k++) pips += '<i class="' + (k <= i + 1 ? 'on' : '') + '"></i>';
+    return '<div class="lvchips" role="group" aria-label="Choose a level">' + F.LEVELS.map(function (l, k) {
+      return '<button class="lvc" type="button" aria-pressed="' + (k === i) + '" data-i="' + k + '"><b>' + (k + 1) + '</b><span>' + esc(l.name) + '</span></button>';
+    }).join('') + '</div>' +
+      '<div class="lv-card lvl"><div><p class="meta">Level ' + (i + 1) + ' of 10 · ' + esc(L.name) + '</p><div class="pips" role="img" aria-label="Level ' + (i + 1) + ' of 10">' + pips + '</div><h3>' + esc(L.goal) + '</h3><p class="small">' + esc(L.intro) + '</p></div>' +
+      '<ul class="skl">' + L.skills.map(function (s, k) {
+        return '<li><div><b>' + esc(s.name) + '</b><span class="small muted">' + esc(s.can) + '</span></div><span class="pill ' + STATUS[k][1] + '">' + STATUS[k][0] + '</span></li>';
+      }).join('') + '</ul></div><p class="small muted sheet-note">Example progress. To move up a level, a teen shows 3 of the 4 skills on their own, and a clinician signs off in person.</p>';
+  }
+  function drawLevels() { lvstage.dataset.m = lvMode; lvstage.innerHTML = lvMode === 'plants' ? plantsView() : lvMode === 'stickers' ? stickersView() : levelsView(); }
+  if (F && F.LEVELS && F.Stickers) {
+    drawLevels();
+    $('#lv-mode').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; lvMode = b.dataset.m;
+      $$('#lv-mode button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      drawLevels();
+    });
+    lvstage.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('pl')) pick.plants = +b.dataset.i;
+      else if (b.classList.contains('lvc')) pick.levels = +b.dataset.i;
+      else if (b.classList.contains('stk')) pick.stickers = b.dataset.id; else return;
+      drawLevels();
+      var again = lvstage.querySelector('[aria-pressed="true"]'); if (again) again.focus({ preventScroll: true });
+    });
+  }
 
   /* ---- Try it: one device frame, three roles, loaded only when asked ---- */
   var DEMO = {
@@ -239,16 +256,14 @@
     $('#video-box').replaceChildren(vf);
   }
 
-  /* flip cards: each choice, and the evidence behind it (MVP report) */
+  /* flip cards: the big ideas, in plain marketing words */
   var WHY = [
-    ['Clarity', 'No level numbers in the adult view', 'Classmates playing doctors could not tell a 3 from a 4. The view now says what Maya can do on her own, what she is still working on, and where she may need support.'],
-    ['Voice', 'Her own words come first', 'Testers wanted a quick summary with the patient\'s own words at the top. It is now the first thing a clinician reads.'],
-    ['Workflow', 'Sign-off happens in visits that already exist', 'A family doctor warned against extra paperwork. A nurse said sign-off builds on assessments clinicians already complete. So Folio adds only a final sign-off.'],
-    ['Portability', 'A card that travels with her', 'A nurse described patients who arrive at the ER unable to share their history. The young adult we spoke with said a card "would be helpful".'],
-    ['Trust', 'Every note says who wrote it', 'Classmates kept asking whether Maya or her doctors wrote each item. Labels keep her voice and the care team\'s guidance apart.'],
-    ['Motivation', 'A plant that grows with her', 'Our early sketches had a plant, and we dropped it. The young adult we interviewed brought it back, and showed little interest in pins. Nothing ever shrinks.'],
-    ['Real life', 'Practical skills, not just confidence', 'The hardest part of her own move was logistics: booking appointments, blood work, supplies. So levels include planning skills, not only speaking up.'],
-    ['Focus', 'Type 1 diabetes first', 'Our instructor told us to prove it with one condition. A paediatrician called complex care "such a tiny little group".']
+    ['Skills, not scores', 'Growth you can see', 'Ten levels, forty skills, one goal at a time. Teens practise real things, and every win is theirs to keep.'],
+    ['Their story', 'In their own words', 'A teen writes how they want to be cared for, and every new clinician reads it first.'],
+    ['Zero extra work', 'Fits the visits you already have', 'Clinicians confirm skills in person, during routine appointments, with as little added work as possible.'],
+    ['Always with you', 'A card that travels', 'Tap it, scan it or type its ID. The right information opens up wherever care happens next.'],
+    ['Made to enjoy', 'A plant, stickers or just levels', 'Teens pick the style that feels like them. Progress only ever goes up.'],
+    ['Trust built in', 'Private by design', 'Teens decide who sees what, every view is logged, and nothing is shown without a clear consent step.']
   ];
   var fl = $('#flips');
   fl.innerHTML = WHY.map(function (w) {
@@ -258,19 +273,6 @@
   }).join('');
   fl.addEventListener('click', function (e) { var b = e.target.closest('.flip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
   if (reduce) fl.classList.add('reduce');
-
-  /* research timeline */
-  var TL = [
-    ['Secondary research', 'Short programs and readiness scores did not predict who would transfer well.', 'We designed levels that teach skills over several years, confirmed by a clinician, instead of a one-time quiz.'],
-    ['Instructor critique', 'Show exactly what gets lost in the handoff, prove it with one condition, and make it appeal to kids.', 'We focused on Type 1 diabetes and explored card shapes, levels and pins.'],
-    ['Clinician interviews', 'A busy family doctor needs a one-pager, not a whole chart. Lost cards and separate websites would get in the way.', 'The profile now opens with name, age and diagnoses, with notes on triggers and who helps make big decisions.'],
-    ['Classroom testing', 'Six classmates, playing doctors, could not read "Level 4 of 10" and wanted a quick summary.', 'We replaced level numbers with plain statements of what the patient can do.'],
-    ['A young adult with Type 1', 'The hardest part of moving to adult care was logistics. Her mom quietly handled tasks she never saw.', 'We are building planning skills, learning content and a visual that grows with progress.'],
-    ['Follow-up review', 'She found the key information first, listed what Maya can do alone, and rated it 4 out of 5 for ease.', 'Next: test with practising clinicians and with teens.']
-  ];
-  $('#tl').innerHTML = TL.map(function (t, i) {
-    return '<li><span class="tl-n">' + (i + 1) + '</span><div><h3>' + esc(t[0]) + '</h3><p><b>We learned:</b> ' + esc(t[1]) + '</p><p><b>So we:</b> ' + esc(t[2]) + '</p></div></li>';
-  }).join('');
 
   /* team: photo, plant buddy that says hi, LinkedIn. If a photo is missing the card shows initials. */
   $('#team-grid').innerHTML = TEAM.map(function (p) {

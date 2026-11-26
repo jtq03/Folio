@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../shared/css/tokens.css">
+  <link rel="stylesheet" href="../app/stickers.css">
   <link rel="stylesheet" href="about.css">
 </head>
 <body>
@@ -41,7 +42,6 @@
       <a href="#levels">Levels</a>
       <a href="#try">Try it</a>
       <a href="#video">Video</a>
-      <a href="#research">Research</a>
       <a href="#team">Team</a>
     </nav>
     <a class="btn btn-cta btn-sm" href="#try">Try the prototype</a>
@@ -185,6 +185,25 @@
   </div>
 </section>
 
+<!-- ============ VIDEO ============ -->
+<section id="video" class="band dark" aria-labelledby="h-video">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Demo video</p>
+      <h2 id="h-video">See Folio <em>in action.</em></h2>
+    </div>
+    <div class="video reveal" id="video-box">
+      <!-- Placeholder until the YouTube link exists. Set VIDEO_ID in about.js and it swaps itself. -->
+      <button class="video-ph" id="video-ph" type="button" aria-label="Video coming soon">
+        <svg class="mascot-sm" aria-hidden="true"><use href="#mascot"/></svg>
+        <span class="play"><svg class="ic"><use href="#i-play"/></svg></span>
+        <b>Demo video coming soon</b>
+        <small>The team is still editing. The prototype above is live now.</small>
+      </button>
+    </div>
+  </div>
+</section>
+
 <!-- ============ MAYA'S STORY (interactive) ============ -->
 <section id="story" class="band" aria-labelledby="h-story">
   <div class="wrap">
@@ -205,55 +224,16 @@
   <div class="wrap">
     <div class="head reveal">
       <p class="eyebrow">Levels and skills</p>
-      <h2 id="h-levels">Ten levels. One plant <em>for each.</em></h2>
-      <p>Every level has its own goal and four skills. A clinician signs off when the teen has enough on their own. Tap a plant to meet it.</p>
+      <h2 id="h-levels">Ten levels. <em>Pick your style.</em></h2>
+      <p>Every level has its own goal and four skills, and a clinician signs off in person. Teens choose how they see their progress: a plant that grows, stickers to collect, or plain levels. Try each one.</p>
     </div>
-    <div class="garden reveal" id="garden" role="group" aria-label="Choose a level"></div>
-    <div class="lv-card reveal" id="lv" aria-live="polite"></div>
-    <p class="fine reveal">The level system is a proposal. A diabetes educator still needs to review the skills and the wording.</p>
-  </div>
-</section>
-
-<!-- ============ BEFORE / AFTER ============ -->
-<section id="redesign" class="band" aria-labelledby="h-re">
-  <div class="wrap">
-    <div class="head reveal">
-      <p class="eyebrow">We broke our first design</p>
-      <h2 id="h-re">Doctors could not read <em>"Level 4 of 10."</em></h2>
-      <p>Six classmates role-played adult doctors and had one minute with our first dashboard. They were confused by the level number and could not tell what mattered most. So we rebuilt the adult view around plain words.</p>
+    <div class="seg reveal" role="group" aria-label="Progress style" id="lv-mode">
+      <button type="button" aria-pressed="true" data-m="plants">Plants</button>
+      <button type="button" aria-pressed="false" data-m="stickers">Stickers</button>
+      <button type="button" aria-pressed="false" data-m="levels">Levels</button>
     </div>
-    <div class="seg reveal" role="group" aria-label="Adult view version" id="ba-seg">
-      <button type="button" aria-pressed="true" data-v="before">First version</button>
-      <button type="button" aria-pressed="false" data-v="after">What we built next</button>
-    </div>
-    <div class="ba reveal" id="ba" data-v="before">
-      <div class="ba-pane" data-pane="before">
-        <div class="wire">
-          <div class="w-card"><small>Patient</small><b>Level 4 of 10 &middot; Contributor</b></div>
-          <div class="w-grid"><div class="w-card"><small>Records</small><span class="bar"></span><span class="bar"></span></div><div class="w-card"><small>Skills at Level 4</small><span class="bar"></span><span class="bar"></span></div><div class="w-card"><small>Levels 1 to 10</small><span class="bar"></span></div></div>
-          <div class="w-card dim"><small>In Maya's words</small><span class="bar"></span></div>
-        </div>
-        <ul class="issues">
-          <li><b>Level 4 of 10 meant nothing</b> without an explanation</li>
-          <li><b>Every card had the same weight,</b> so nothing stood out</li>
-          <li><b>Maya's own words sat at the bottom</b> and testers wanted them first</li>
-        </ul>
-      </div>
-      <div class="ba-pane" data-pane="after">
-        <div class="wire good">
-          <div class="w-card voice-patient"><small>In Maya's words</small><b>Her own words, first</b></div>
-          <div class="w-card"><small>Name, age, conditions</small><b>A quick summary at the top</b></div>
-          <div class="w-grid"><div class="w-card"><small>What Maya can do on her own</small><span class="bar ok"></span><span class="bar ok"></span></div><div class="w-card"><small>Still working on</small><span class="bar"></span></div><div class="w-card"><small>Where she may need support in this visit</small><span class="bar"></span></div></div>
-          <div class="w-card"><small>Contacts and notes, labelled by who wrote them</small><span class="bar"></span></div>
-        </div>
-        <ul class="issues good">
-          <li><b>Plain statements replace level numbers</b></li>
-          <li><b>The card is tapped at reception,</b> so the profile is open before the doctor walks in</li>
-          <li><b>Every note shows who wrote it and when</b></li>
-        </ul>
-      </div>
-    </div>
-    <p class="fine reveal">After the redesign, a young adult with Type 1 diabetes read the view by text, found the key information first, listed what Maya can do alone, and rated it 4 out of 5 for ease. One reviewer. We still need to test it with practising clinicians.</p>
+    <div class="lvstage reveal" id="lvstage" data-m="plants" aria-live="polite"></div>
+    <p class="fine reveal">Everything here is pulled straight from the Folio prototype. Teens choose their style during setup and can switch any time.</p>
   </div>
 </section>
 
@@ -284,25 +264,6 @@
   </div>
 </section>
 
-<!-- ============ VIDEO ============ -->
-<section id="video" class="band dark" aria-labelledby="h-video">
-  <div class="wrap">
-    <div class="head reveal">
-      <p class="eyebrow">Demo video</p>
-      <h2 id="h-video">See Folio <em>in action.</em></h2>
-    </div>
-    <div class="video reveal" id="video-box">
-      <!-- Placeholder until the YouTube link exists. Set VIDEO_ID in about.js and it swaps itself. -->
-      <button class="video-ph" id="video-ph" type="button" aria-label="Video coming soon">
-        <svg class="mascot-sm" aria-hidden="true"><use href="#mascot"/></svg>
-        <span class="play"><svg class="ic"><use href="#i-play"/></svg></span>
-        <b>Demo video coming soon</b>
-        <small>The team is still editing. The prototype above is live now.</small>
-      </button>
-    </div>
-  </div>
-</section>
-
 <!-- ============ DESIGN CHOICES ============ -->
 <section id="why" class="band" aria-labelledby="h-why">
   <div class="wrap">
@@ -327,40 +288,11 @@
 <section id="choices" class="band alt" aria-labelledby="h-choices">
   <div class="wrap">
     <div class="head reveal">
-      <p class="eyebrow">Choices we made</p>
-      <h2 id="h-choices">Every feature has a <em>reason.</em></h2>
-      <p>Each one came from something we heard or watched someone struggle with. Tap a card to flip it.</p>
+      <p class="eyebrow">Why Folio</p>
+      <h2 id="h-choices">What makes Folio <em>different.</em></h2>
+      <p>A few ideas sit under everything we built. Tap a card to flip it.</p>
     </div>
     <div class="flips reveal" id="flips"></div>
-  </div>
-</section>
-
-<!-- ============ RESEARCH ============ -->
-<section id="research" class="band" aria-labelledby="h-res">
-  <div class="wrap">
-    <div class="head reveal">
-      <p class="eyebrow">How we got here</p>
-      <h2 id="h-res">Twelve people, <em>and a lot of changed minds.</em></h2>
-      <p>We interviewed a paediatrician, a family doctor, a nurse, a patient experience specialist and a young adult with Type 1 diabetes, and tested with classmates. Our instructor and our AI practice personas are not counted as participants.</p>
-    </div>
-    <ol class="tl reveal" id="tl"></ol>
-  </div>
-</section>
-
-<!-- ============ HONEST ============ -->
-<section id="honest" class="band alt" aria-labelledby="h-honest">
-  <div class="wrap two">
-    <div class="reveal">
-      <p class="eyebrow">Straight talk</p>
-      <h2 id="h-honest">What this is, and <em>what it is not yet.</em></h2>
-      <p>We would rather tell you than have you find out.</p>
-    </div>
-    <ul class="honest reveal">
-      <li><b>It is a prototype.</b> No backend and no real sign-in. Everything is fictional and stored in your browser.</li>
-      <li><b>Our research is small.</b> We recruited mostly through friends and family. Only one participant had Type 1 diabetes, and we did not hear from parents or anyone under 18.</li>
-      <li><b>Clinicians have not tested it yet.</b> Testing with practising clinicians comes next, and the ten levels still need validating.</li>
-      <li><b>Open questions remain:</b> records integration, privacy, consent, lost cards, and what role parents should have after 18.</li>
-    </ul>
   </div>
 </section>
 
@@ -387,6 +319,9 @@
   </div>
 </footer>
 
+<script src="../shared/js/data.js"></script>
+<script src="../shared/js/ui.js"></script>
+<script src="../app/stickers.js"></script>
 <script src="about.js"></script>
 </body>
 </html>

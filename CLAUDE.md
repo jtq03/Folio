@@ -181,3 +181,7 @@ From a review of MyTransition (McMaster and CanChild). README R1 to R7 give the 
   - "I control what my family can see" now unlocks at Level 9 (privacy and consent), which settles part of the earlier Level 8 flag; the parent path still gives control from the start.
   - 13 skills are not sampled by the readiness check.
   - Seed statuses were rewritten for variety: Eli L1 one With help, Jake L6 two of four, Ana L9 three of four, Priya, Ana and Lauren ready.
+
+## Landing page and team avatars
+- `docs/about` sections, in order: hero, problem (47% plus interview quotes), how it works, video placeholder, Maya's story, levels (Plants, Stickers, Levels toggle drawn from `F.LEVELS` and `F.Stickers.art`, so it loads `shared/js/data.js`, `shared/js/ui.js` and `app/stickers.js`), Try it (live embeds), proposal, "what makes Folio different" flip cards, team. Marketing tone: product and idea only, no business model, no Figma or GitHub links, no research detail. The team cards use real photos.
+- Team avatars: the four team members have their own characters (a9 Sam long dark brown, a10 Amber shoulder-length blonde, a11 Lauren long brown, a12 Jake blond curls with a middle part) in `AV` in ui.js. Seed `AVP` maps p8 to p11 to them, and `migrate()` switches saved copies that still hold the old default (and no photo). `sw.js` is at v19.
