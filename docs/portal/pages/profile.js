@@ -42,12 +42,14 @@
       onSubmit: function (d) { A.setDecisionSupport(p.id, d); U.toast('Saved'); } });
   };
   F.actions.confirmMeds = function (el) { var p = sel.patient(el.dataset.pid); A.confirmMeds(p.id); U.toast('Medications and allergies confirmed. Adult doctors see today\'s date.'); };
+  /* The first adult appointment is needed before a final handoff. A gentle nudge only: drafts and shares are never blocked. */
   F.actions.saveHandoff = function (d) {
     var p = sel.patient(d.pid); A.saveHandoff(p.id, d, !!d.final);
-    U.toast(d.final ? 'Handoff note shared. Adult teams see it when ' + p.first + ' taps the card.' : 'Handoff draft saved. Adult teams do not see drafts.');
+    if (d.final && !(d.firstAdult || '').trim()) U.toast('Handoff note shared. Add the first adult appointment when it is booked.');
+    else U.toast(d.final ? 'Handoff note shared. Adult teams see it when ' + p.first + ' taps the card.' : 'Handoff draft saved. Adult teams do not see drafts.');
   };
   function handoffDl(f) {
-    var rows = [['meds', 'Medications and repeats'], ['referrals', 'Referrals and who takes over'], ['upcoming', 'Upcoming and due'], ['managed', 'How diabetes has been managed'], ['watch', 'What to watch']].filter(function (r) { return f && f[r[0]]; });
+    var rows = [['firstAdult', 'First adult appointment'], ['bridge', 'Between clinics, call'], ['meds', 'Medications and repeats'], ['referrals', 'Referrals and who takes over'], ['upcoming', 'Upcoming and due'], ['managed', 'How diabetes has been managed'], ['watch', 'What to watch']].filter(function (r) { return f && f[r[0]]; });
     return rows.length ? h`<dl class="kv" style="margin-top:.5rem">${rows.map(function (r) { return h`<dt>${r[1]}</dt><dd>${f[r[0]]}</dd>`; })}</dl>` : '';
   }
   /* The teen's view of one level skill: from their latest readiness check, else the area view from setup */
@@ -63,7 +65,6 @@
         <ul class="rm-skills">${l.skills.map(function (s) { return h`<li><span><b>${s.name}</b><span class="small muted">${s.can}</span></span>${st === 'upcoming' && p.skills[s.id] === 'learning' ? U.pill('Not started', 'neutral') : U.skillPill(p.skills[s.id])}</li>`; })}</ul></details></li>`;
     })}</ol></details>`;
   }
-  function legend() { return h`<dl class="legend small">${['own', 'help', 'learning'].map(function (k) { return h`<div><dt>${U.skillPill(k)}</dt><dd>${F.SKILL_STATUS_HELP[k]}</dd></div>`; })}</dl>`; }
   F.actions.removeItem = function (el) {
     U.confirmModal({ title: 'Remove this?', body: 'You can add it again later.', cta: 'Remove', danger: true, onOk: function () { A.remove(el.dataset.pid, el.dataset.list, el.dataset.id); U.toast('Removed'); } });
   };
@@ -71,37 +72,43 @@
   /* Priority order for a visit: the teen's own questions, skills, medications and allergies. Context and level reference after. */
   function overview(p) {
     var L = sel.level(p.level), nx = p.level < 10 ? sel.level(p.level + 1) : null;
+    /* Said once: the 3 sentences (older data: what they want their doctor to know stands in as the third, as in the app) */
+    var want = p.wantDoctorKnow && p.wantDoctorKnow !== 'Nothing added yet.' ? p.wantDoctorKnow : '', s3 = p.summary3 || {};
+    var words = [s3.s1, s3.s2, s3.s3 || want].filter(Boolean).join(' ');
+    /* Patient entries already show in their words, so How to work with lists the care team's entries only */
+    var teamWays = (p.howToWork || []).filter(function (w) { return String(w.by || '').indexOf('Patient') !== 0; });
     return h`
     <div class="grid2">
       <div class="stack">
         <section class="sec"><h2>In ${p.first}'s words</h2>
-          ${p.summary3 ? h`<div class="eyebrow" style="margin:.75rem 0 .25rem">${p.first}'s diabetes in 3 sentences</div><div class="s3-quote"><p>${[p.summary3.s1, p.summary3.s2, p.summary3.s3].filter(Boolean).join(' ')}</p></div>` : ''}
-          ${p.questions.length ? h`<div class="eyebrow" style="margin:.75rem 0 .25rem">Questions for this visit</div><ul>${p.questions.map(function (x) { return h`<li>${x}</li>`; })}</ul>` : h`<p class="small muted">No questions added for this visit.</p>`}
-          <div class="eyebrow" style="margin:.75rem 0 .25rem">What I want my doctor to know</div><p>${p.wantDoctorKnow}</p></section>
+          ${words ? h`<div class="s3-quote"><p>${words}</p></div>` : h`<p class="small muted">${p.first} has not written anything yet.</p>`}
+          ${p.questions.length ? h`<p class="sub-label">Questions for this visit</p><ul>${p.questions.map(function (x) { return h`<li>${x}</li>`; })}</ul>` : ''}</section>
         <section class="sec"><div class="sec-head"><h2>Level ${p.level} goal: ${L.goal}</h2><a class="btn btn-sm btn-primary" href="#/visit/${p.id}">Start visit</a></div>
           <p class="small muted">${L.intro}</p>
-          <p class="small"><b>${sel.ownCount(p)} of ${sel.currentSkills(p).length}</b> on their own · ${sel.need(p)} needed to move up</p>
-          ${sel.currentSkills(p).map(function (s) { var vw = skillView(p, s); return h`<div class="skillrow" data-skill="${s.id}"><div class="nm"><b>${s.name}</b><span class="small muted">${s.can}</span>${vw ? h`<span class="selfview small">${p.first}'s view: <b>${F.CHECK_WORD[vw]}</b></span>` : ''}</div>${U.skillPill(p.skills[s.id])}</div>`; })}
-          <p class="small muted">Skills are signed off in person during a visit.${p.selfCheck ? ' ' + p.first + '\'s view is from their readiness check on ' + U.fmtFull(p.selfCheck.date) + '.' : ''}</p>
-          ${(p.goals || []).length ? h`<div class="vq" style="margin-top:.75rem"><div class="eyebrow">${p.first}'s goals</div><ul>${p.goals.map(function (g) { var q = F.checkItem(g.id); return q ? h`<li>${q.goal} <span class="muted small">· ${g.done.filter(Boolean).length} of 3 steps done</span></li>` : ''; })}</ul></div>` : ''}
-          ${legend()}
+          <p class="small"><b>${sel.ownCount(p)} of ${sel.currentSkills(p).length}</b> On my own · ${sel.need(p)} needed to move up</p>
+          <div class="table-wrap"><table class="data skill-cols"><caption class="sr">Level ${p.level} skills: what ${p.first} says and what is signed off</caption>
+            <thead><tr><th scope="col">Skill</th><th scope="col">${p.first} says</th><th scope="col">Signed off</th></tr></thead>
+            <tbody>${sel.currentSkills(p).map(function (s) { var vw = skillView(p, s); return h`<tr data-skill="${s.id}"><td><b>${s.name}</b><div class="small muted">${s.can}</div></td><td>${vw ? U.pill(F.CHECK_WORD[vw], vw) : h`<span class="muted small">No check yet</span>`}</td><td>${U.skillPill(p.skills[s.id])}</td></tr>`; })}</tbody></table></div>
+          ${p.selfCheck ? h`<p class="small muted">${p.first} says: readiness check, ${U.fmtSmart(p.selfCheck.date)}.</p>` : ''}
+          ${(p.goals || []).length ? h`<div class="vq" style="margin-top:.75rem"><p class="sub-label">${p.first}'s goals</p><ul>${p.goals.map(function (g) { var q = F.checkItem(g.id); return q ? h`<li>${q.goal} <span class="muted small">· ${g.done.filter(Boolean).length} of 3 steps done</span></li>` : ''; })}</ul></div>` : ''}
         </section>
         <section class="sec"><div class="sec-head"><h2>Medications, supplies and allergies</h2>${sel.medsStale(p) ? U.pill('May be out of date', 'attn') : U.pill('Confirmed', 'green')}</div>
           ${(p.meds || []).length ? h`<ul class="card-list">${p.meds.map(function (m) { return h`<li><div class="grow"><b>${m.name}</b><div class="small muted">${m.kind === 'supply' ? 'Supply' : 'Medication'}${m.detail ? ' · ' + m.detail : ''}</div></div></li>`; })}</ul>` : U.empty('No list yet', p.first + ' adds medications and supplies in the app.')}
           <p style="margin:.75rem 0 0"><b>Allergies:</b> ${(p.allergies || []).length ? p.allergies.map(function (a) { return a.name + (a.reaction ? ' (' + a.reaction.toLowerCase() + ')' : ''); }).join(', ') : p.noAllergies ? 'No known allergies' : 'Not recorded yet. Ask ' + p.first + ' at the next visit.'}</p>
-          <div class="row between wrap" style="margin-top:.75rem"><span class="small muted">${p.medsConfirmed ? 'Last confirmed ' + U.fmtFull(p.medsConfirmed.date) + ' by ' + p.medsConfirmed.by + '.' : 'Not confirmed yet.'} ${p.first} keeps this list in the app. Adult doctors see it first.</span><button class="btn btn-sm btn-primary" data-action="confirmMeds" data-pid="${p.id}">${ic('check', 16)} Confirm list</button></div>
+          <div class="row between wrap" style="margin-top:.75rem"><span class="small muted">${p.medsConfirmed ? 'Confirmed ' + U.fmtSmart(p.medsConfirmed.date) + ' by ' + p.medsConfirmed.by + '.' : 'Not confirmed yet.'} ${p.first} keeps this list in the app.</span><button class="btn btn-sm btn-primary" data-action="confirmMeds" data-pid="${p.id}">${ic('check', 16)} Confirm list</button></div>
         </section>
       </div>
       <div class="stack">
         <section class="sec"><div class="sec-head"><h2>How to work with ${p.first}</h2><button class="btn btn-sm" data-action="addWorkWith" data-pid="${p.id}">${ic('plus', 16)} Add</button></div>
-          ${p.howToWork.map(function (w) { return h`<div class="note ${w.by.indexOf('Patient') === 0 ? 'patient' : 'peds'}"><div class="meta"><b>${w.by}</b><span class="muted">${w.date}</span></div>${w.text}</div>`; })}
-          <div class="row between wrap" style="margin-top:.75rem"><span><b>Big decisions:</b> ${p.decisionSupport ? 'with help from ' + p.decisionSupport.name + (p.decisionSupport.rel ? ', ' + p.decisionSupport.rel.toLowerCase() : '') : 'on their own'}</span><button class="btn btn-sm" data-action="editDecision" data-pid="${p.id}">${ic('edit', 16)} Edit</button></div>
+          ${teamWays.length ? '' : h`<p class="small muted">Nothing added by the care team yet.</p>`}
+          ${teamWays.map(function (w) { return h`<div class="note ${w.by.indexOf('Patient') === 0 ? 'patient' : 'peds'}"><div class="meta"><b>${w.by}</b><span class="muted">${w.date}</span></div>${w.text}</div>`; })}
+          <div class="row between wrap" style="margin-top:.75rem"><span><b>Big decisions:</b> ${p.decisionSupport ? 'with help from ' + p.decisionSupport.name + (p.decisionSupport.rel ? ', ' + p.decisionSupport.rel.toLowerCase() : '') : p.first + ' decides alone'}</span><button class="btn btn-sm" data-action="editDecision" data-pid="${p.id}">${ic('edit', 16)} Edit</button></div>
         </section>
-        <section class="sec"><div class="eyebrow">Level ${p.level} of 10 · ${L.name}</div>
+        <section class="sec"><h2>Level ${p.level} of 10: ${L.name}</h2>
           ${U.stairs(p.level)}
           <details class="lvl-more"><summary>What this level means</summary><dl class="kv"><dt>Goal</dt><dd>${L.goal}</dd><dt>Who leads</dt><dd>${L.leads}</dd><dt>Unlocks</dt><dd>${L.unlocks}</dd></dl></details>
           ${roadmap(p)}
-          <p class="small muted" style="margin-top:1rem">${p.levelSignoff ? 'Signed off Level ' + p.levelSignoff.level + ' by ' + p.levelSignoff.by + ', ' + U.fmtFull(p.levelSignoff.date) + '.' : ''} ${nx ? 'Next: Level ' + nx.n + ', ' + nx.name + '.' : 'Final level.'}</p>
+          <p class="small muted" style="margin-top:1rem">${p.levelSignoff ? 'Signed off Level ' + p.levelSignoff.level + ' by ' + p.levelSignoff.by + ', ' + U.fmtSmart(p.levelSignoff.date) + '.' : ''} ${nx ? 'Next: Level ' + nx.n + ', ' + nx.name + '.' : 'Final level.'}</p>
         </section>
       </div>
     </div>`;
@@ -109,10 +116,13 @@
   function handoffForm(p) {
     var d = p.notes.filter(function (n) { return n.kind === 'Handoff note' && n.draft; })[0] || {}, f = d.fields || {};
     var fl = function (name, label, ph) { return h`<label for="ho-${name}">${label}</label><textarea id="ho-${name}" name="${name}" rows="2" placeholder="${ph}">${f[name] || ''}</textarea>`; };
-    return h`<div class="divider-label" style="margin-top:1.5rem"><span class="eyebrow">Handoff note for the adult team</span></div>
-      <p class="small muted">Structured so a receiving doctor can find each answer fast. Drafts stay here until you share them.</p>
+    return h`<h2 style="margin-top:2rem">Handoff note for the adult team</h2>
+      <p class="small muted">Drafts stay here until you share them.</p>
       <form data-submit="saveHandoff"><input type="hidden" name="pid" value="${p.id}">
         <label for="ho-summary">Summary</label><textarea id="ho-summary" name="summary" rows="2" required placeholder="One or two lines for the adult team">${d.text || ''}</textarea>
+        <label for="ho-firstAdult">First adult appointment</label><input id="ho-firstAdult" name="firstAdult" type="text" value="${f.firstAdult || ''}" placeholder="Jan 14, 2027 · Westside Adult Diabetes Clinic" aria-describedby="ho-fa-hint">
+        <p class="small muted field-hint" id="ho-fa-hint">Needed before you share a final handoff. Date first, then the clinic.</p>
+        <label for="ho-bridge">Who to call between clinics</label><input id="ho-bridge" name="bridge" type="text" value="${f.bridge || ''}" placeholder="Name and phone">
         ${fl('meds', 'Current medications and how long repeats last', 'Repeats last until...')}
         ${fl('referrals', 'Referrals made and who takes over each specialty', 'Adult endocrinology referral sent...')}
         ${fl('upcoming', 'Upcoming appointments and what is due', 'Blood work due...')}
@@ -126,7 +136,7 @@
     return h`
     <div class="grid2" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
       <section class="sec"><h2>Notes</h2><p class="small muted">Labelled by who wrote them. ${p.first} sees every note. ${p.first} decides who else does.</p>
-        ${sel.notesFor(p).map(function (n) { return h`<article class="note ${n.role}"><div class="meta"><b>${n.kind}</b>${n.draft ? U.pill('Draft', 'blue') : ''}${n.shared ? U.visChip('future') : U.visChip('team', 'Maya + care team'.replace('Maya', p.first))}<span class="muted">${n.author} · ${ROLE[n.role]} · ${U.fmt(n.date)}</span></div><p style="margin:0">${n.text}</p>${n.fields ? handoffDl(n.fields) : ''}</article>`; })}
+        ${sel.notesFor(p).map(function (n) { return h`<article class="note ${n.role}"><div class="meta"><b>${n.kind}</b>${n.draft ? U.pill('Draft', 'blue') : ''}${n.shared ? U.visChip('future') : U.visChip('team', 'Maya + care team'.replace('Maya', p.first))}<span class="muted">${n.author} · ${ROLE[n.role]} · ${U.fmtSmart(n.date)}</span></div><p style="margin:0">${n.text}</p>${n.fields ? handoffDl(n.fields) : ''}</article>`; })}
       </section>
       <section class="sec"><h2>Add a note</h2>
         <form data-submit="addNote"><input type="hidden" name="pid" value="${p.id}">
@@ -141,7 +151,7 @@
   function care(p) {
     return h`<div class="grid2">
       <section class="sec"><div class="sec-head"><h2>Family contacts</h2><button class="btn btn-sm" data-action="editContact" data-pid="${p.id}">${ic('plus', 16)} Add</button></div>
-        <ul class="card-list">${p.contacts.map(function (c) { return h`<li><div class="grow"><b>${c.name}</b><div class="small muted">${c.rel} · ${c.phone || 'No phone'}</div></div>${c.visible ? U.pill('Visible to doctors', 'green') : U.pill('Hidden by patient', 'neutral')}<button class="btn btn-sm btn-quiet" data-action="editContact" data-pid="${p.id}" data-id="${c.id}" aria-label="Edit ${c.name}">${ic('edit', 16)}</button><button class="btn btn-sm btn-quiet" data-action="removeItem" data-list="contacts" data-pid="${p.id}" data-id="${c.id}" aria-label="Remove ${c.name}">${ic('trash', 16)}</button></li>`; })}</ul></section>
+        <ul class="card-list">${p.contacts.map(function (c) { return h`<li><div class="grow"><b>${c.name}</b><div class="small muted">${c.rel} · ${c.phone || 'No phone'}</div></div>${c.trusted ? U.pill('Trusted adult', 'blue') : ''}${c.visible ? U.pill('Visible to doctors', 'green') : U.pill('Hidden by patient', 'neutral')}<button class="btn btn-sm btn-quiet" data-action="editContact" data-pid="${p.id}" data-id="${c.id}" aria-label="Edit ${c.name}">${ic('edit', 16)}</button><button class="btn btn-sm btn-quiet" data-action="removeItem" data-list="contacts" data-pid="${p.id}" data-id="${c.id}" aria-label="Remove ${c.name}">${ic('trash', 16)}</button></li>`; })}</ul></section>
       <section class="sec"><div class="sec-head"><h2>Past and current care team</h2><button class="btn btn-sm" data-action="editTeam" data-pid="${p.id}">${ic('plus', 16)} Add</button></div>
         <ul class="card-list">${p.careTeam.map(function (c) { return h`<li><div class="grow"><b>${c.name}</b><div class="small muted">${c.role}${c.phone ? ' · ' + c.phone : ''}</div></div><button class="btn btn-sm btn-quiet" data-action="editTeam" data-pid="${p.id}" data-id="${c.id}" aria-label="Edit ${c.name}">${ic('edit', 16)}</button><button class="btn btn-sm btn-quiet" data-action="removeItem" data-list="careTeam" data-pid="${p.id}" data-id="${c.id}" aria-label="Remove ${c.name}">${ic('trash', 16)}</button></li>`; })}</ul></section></div>`;
   }
@@ -153,7 +163,7 @@
   }
   function access(p) {
     var rows = S.get().access.filter(function (a) { return a.pid === p.id; });
-    return h`<section class="sec plain"><h2>Who has opened this profile</h2><div class="table-wrap"><table class="data"><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">How</th></tr></thead><tbody>${rows.map(function (a) { return h`<tr><td>${U.fmtTime(a.time)}</td><td>${a.who}</td><td>${a.how}</td></tr>`; })}</tbody></table></div>${rows.length ? '' : U.empty('Not opened yet', 'Opens are recorded here.')}</section>`;
+    return h`<section class="sec plain"><h2>Who has opened this profile</h2><div class="table-wrap"><table class="data"><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">How</th></tr></thead><tbody>${rows.map(function (a) { return h`<tr><td>${U.fmtSmart(a.time, true)}</td><td>${a.who}</td><td>${a.how}</td></tr>`; })}</tbody></table></div>${rows.length ? '' : U.empty('Not opened yet', 'Opens are recorded here.')}</section>`;
   }
 
   F.Pages.profile = function (params) {
@@ -169,7 +179,7 @@
       <a class="crumb" href="#/patients">${ic('back', 16)} All patients</a>
       <section class="hero" data-rise><span class="tape" aria-hidden="true"></span>
         <div class="hero-av">${U.avatar(p, 112)}</div>
-        <div class="grow"><div class="eyebrow">Folio ID ${sel.fid(p.folioId)}${F.Pages.cardId(p) ? h` · Card ${F.Pages.cardId(p)}` : ''}</div><h1>${sel.full(p)}</h1><div class="facts"><span>Age ${p.age}</span>${U.pill(p.condition, 'blue')}${U.statusPill(p)}<span class="muted">Level ${p.level} · ${sel.level(p.level).name}</span></div></div>
+        <div class="grow"><h1>${sel.full(p)}</h1><div class="facts"><span>Age ${p.age}</span><span class="muted nowrap">ID ${F.displayId(p)}</span>${U.pill(p.condition, 'blue')}${U.statusPill(p)}${p.lastPaeds ? U.pill('Last paediatric visit', 'done') : ''}<span class="muted">Level ${p.level} · ${sel.level(p.level).name}</span></div></div>
         <div class="row wrap"><button class="btn" data-action="editPatient" data-pid="${p.id}">${ic('edit', 16)} Edit info</button><a class="btn btn-primary" href="#/visit/${p.id}">${ic('visit', 16)} Start visit</a></div>
       </section>
       <div class="subtabs" role="tablist" aria-label="Patient sections">${tabs.map(function (t) { return h`<button role="tab" aria-selected="${String(F.ui.pt === t[0])}" data-action="ptab" data-v="${t[0]}">${t[1]}</button>`; })}</div>

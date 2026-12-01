@@ -25,7 +25,7 @@
       var p = sel.patient(a.created);
       body = h`<div class="done-sheet"><div class="eyebrow red">Enrolled</div><h2 style="margin:.5rem 0">${sel.full(p)} is in Folio</h2><p class="muted" style="margin-inline:auto">Folio ID <b>${sel.fid(p.folioId)}</b> · Level ${p.level}, ${sel.level(p.level).name}.</p>
         ${p.card && p.card.status === 'active' ? h`<p class="small" style="margin:0 auto 1rem">${F.CARD_SHAPES[F.cardShape(p.card.shape)]} card issued. It is printed and sent to your clinic, not to ${p.first}'s home.</p>` : h`<p class="small muted" style="margin:0 auto 1rem">No card yet. Issue one from Cards when you are ready.</p>`}
-        <p class="notice" style="max-width:34rem;margin:0 auto 1rem;text-align:left">${ic('info')}<span>Give ${p.first} this Folio ID. They open the Folio app on their own phone, choose Set up Folio and type it in. A parent can connect from the same app, and sees only what ${p.first} turns on.</span></p>
+        <p class="notice" style="max-width:34rem;margin:0 auto 1rem;text-align:left">${ic('info')}<span>Give ${p.first} this Folio ID. ${p.first} opens the Folio app, chooses Set up Folio and types it in.</span></p>
         <div class="row wrap" style="justify-content:center"><a class="btn btn-primary" href="#/patients/${p.id}">Open profile</a><a class="btn" href="#/cards">Manage cards</a><button class="btn btn-quiet" data-action="addAnother">Add another</button></div></div>`;
     } else if (a.step === 1) {
       body = h`<h2>Who is joining Folio?</h2><form data-submit="add1" novalidate>

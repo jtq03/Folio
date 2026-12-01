@@ -85,6 +85,13 @@
         return r;
       });
       F.SEED.resources.forEach(function (r) { if (!st.resources.some(function (x) { return x.id === r.id; })) st.resources.push(JSON.parse(JSON.stringify(r))); });
+      /* Resource level range ({from, to}, 1 to 10; absent means all levels). Saved copies that never had one take the
+         seed's range. A clinic that picked "All levels" in the portal stores levels: null, which is left alone. */
+      st.resources.forEach(function (r) {
+        if (r.levels !== undefined) return;
+        var fresh = F.SEED.resources.filter(function (x) { return x.id === r.id; })[0];
+        if (fresh && fresh.levels) r.levels = { from: fresh.levels.from, to: fresh.levels.to };
+      });
     }
     return st;
   }
@@ -171,6 +178,22 @@
     nextVisit: function (p) {
       var iso = p && p.nextVisit && p.nextVisit.iso; if (!iso) return '';
       return String(iso).slice(0, 10) >= today() ? iso : '';
+    },
+    /* The first adult appointment from the newest handoff note (fields.firstAdult, free text such as
+       "Jan 14, 2027 · Westside Adult Diabetes Clinic"), as YYYY-MM-DD when its date part can be read, else ''. */
+    firstAdultDate: function (p) {
+      var n = (p && p.notes || []).filter(function (x) { return x.kind === 'Handoff note' && x.fields && x.fields.firstAdult; })
+        .sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
+      if (!n) return '';
+      var t = String(n.fields.firstAdult).split(/[·|]/)[0].trim(), x = new Date(/^\d{4}-\d{2}-\d{2}$/.test(t) ? t + 'T12:00:00' : t);
+      return isNaN(x) ? '' : x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2);
+    },
+    /* "No visit booked": no paediatric visit to come. A transferred patient counts too unless their first adult
+       appointment (handoff note) is still to come. */
+    noVisit: function (p) {
+      if (sel.nextVisit(p)) return false;
+      if (p.transferred) { var fa = sel.firstAdultDate(p); return !(fa && fa >= today()); }
+      return true;
     },
     /* Last visit date (YYYY-MM-DD): the newest of the last level sign-off, the newest care-team visit note
        (Visit takeaway, written in Visit mode), and a booked visit whose date has passed. '' if none. */
@@ -334,6 +357,8 @@
         grow(p, 'guide', 'You read ' + r.title.charAt(0).toLowerCase() + r.title.slice(1)); p.plant.events[p.plant.events.length - 1].ref = r.id;
       });
     },
+    /* The care team marks this as the teen's last paediatric visit (on = false clears it). Stored as p.lastPaeds {date, by}. */
+    markLastPaeds: function (pid, on) { commit(function () { var p = sel.patient(pid); if (!p) return; p.lastPaeds = on ? { date: today(), by: sel.me().name } : null; }); },
     setDecisionSupport: function (pid, d) { commit(function () { sel.patient(pid).decisionSupport = d && d.name ? { name: d.name, rel: d.rel || '' } : null; }); },
     saveHandoff: function (pid, fields, final) {
       commit(function () {
@@ -341,7 +366,8 @@
         var n = p.notes.filter(function (x) { return x.kind === 'Handoff note' && x.draft; })[0];
         if (!n) { n = { id: uid('n'), kind: 'Handoff note', role: 'peds', shared: true }; p.notes.unshift(n); }
         Object.assign(n, { author: sel.me().name, date: today(), text: text, draft: !final, shared: true,
-          fields: { meds: fields.meds || '', referrals: fields.referrals || '', upcoming: fields.upcoming || '', managed: fields.managed || '', watch: fields.watch || '' } });
+          fields: { meds: fields.meds || '', referrals: fields.referrals || '', upcoming: fields.upcoming || '', managed: fields.managed || '', watch: fields.watch || '',
+            firstAdult: fields.firstAdult || '', bridge: fields.bridge || '' } });
         p.lastNote = today();
       });
     },

@@ -4,7 +4,7 @@
   F.Pages = F.Pages || {};
 
   F.Pages.head = function (eyebrow, title, sub, actions) {
-    return h`<div class="page-head" data-rise style="--d:0"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${sub ? h`<p>${sub}</p>` : ''}</div><div class="row wrap">${actions || ''}</div></div>`;
+    return h`<div class="page-head" data-rise style="--d:0"><div>${eyebrow ? h`<div class="eyebrow">${eyebrow}</div>` : ''}<h1>${title}</h1>${sub ? h`<p>${sub}</p>` : ''}</div><div class="row wrap">${actions || ''}</div></div>`;
   };
 
   /* v3 first run: one welcome card per person, shown once. No tour (tutorials did not help in NN/g testing).
@@ -19,13 +19,13 @@
     F.UI.toast('Welcome card hidden on this device. Log out to see it again.');
   };
   var ROLE_TIPS = {
-    Admin: ['Check skills with the teen in Visit mode. Changes save as you go.', 'Sign off a level in person. The teen sees it in their app right away.', 'When a teen is ready to move, write the handoff note once. It goes with their card.', 'As an admin you also manage the team, cards and program settings.'],
-    Clinician: ['Check skills with the teen in Visit mode. Changes save as you go.', 'Sign off a level in person. The teen sees it in their app right away.', 'When a teen is ready to move, write the handoff note once. It goes with their card.'],
+    Clinician: ['Check skills with the teen in Visit mode. Changes save as you go.', 'Sign off a level in person. The teen sees it in the app right away.', 'Write the handoff note once. It goes with the card.'],
     Nurse: ['Update skills and write notes in Visit mode.', 'A clinician signs off levels. You can prepare everything before they do.', 'At enrolment, give the teen their Folio ID so they can set up the app.'],
     Coordinator: ['Enrol new patients and hand out Folio cards.', 'Freeze or replace a card when a teen loses it.', 'Your role covers enrolment and cards, not clinical notes. Roles are not enforced in this prototype yet.']
   };
   function welcomeCard(me) {
     if (welcomed(me.id)) return '';
+    /* Admins see the clinician tips: three lines, no admin extras */
     var tips = ROLE_TIPS[me.role] || ROLE_TIPS.Clinician, coord = me.role === 'Coordinator';
     return h`<section class="sec welcome-card" data-rise style="--d:1" aria-labelledby="wc-h">
       <h2 id="wc-h">Welcome to Folio, ${me.name.replace(/^Dr\. [A-Z]\. /, 'Dr. ')}</h2>
@@ -48,11 +48,15 @@
     var handoffs = pts.filter(function (p) { return p.notes.some(function (n) { return n.kind === 'Handoff note' && n.shared && !n.draft; }); }).length;
     var nocard = pts.filter(function (p) { return !p.card || p.card.status === 'unassigned'; }), coord = me.role === 'Coordinator';
     /* Dec 1 review: "Needs attention" is gone. Its place goes to patients with no upcoming visit booked. */
-    var novisit = pts.filter(function (p) { return !p.transferred && !sel.nextVisit(p); }).sort(function (a, b) { return sel.lastVisit(a) < sel.lastVisit(b) ? -1 : sel.lastVisit(a) > sel.lastVisit(b) ? 1 : 0; });
+    /* Transferred patients count too until their first adult appointment is booked (sel.noVisit) */
+    var novisit = pts.filter(function (p) { return sel.noVisit(p); }).sort(function (a, b) { return sel.lastVisit(a) < sel.lastVisit(b) ? -1 : sel.lastVisit(a) > sel.lastVisit(b) ? 1 : 0; });
     var ready = pts.filter(function (p) { return sel.status(p) === 'ready'; });
-    var avg = (pts.reduce(function (a, p) { return a + p.level; }, 0) / pts.length).toFixed(1);
     var hr = new Date().getHours(), greet = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
-    var sub = ready.length ? (ready.length === 1 ? '1 patient is ready to advance.' : ready.length + ' patients are ready to advance.') : 'Everyone is on track. A calm day on the roster.';
+    /* Booked visits from today through the next 7 days, soonest first */
+    var week = pts.filter(function (p) { var nv = sel.nextVisit(p); return !p.transferred && nv && U.daysFrom(nv) <= 7; })
+      .sort(function (a, b) { return sel.nextVisit(a) < sel.nextVisit(b) ? -1 : 1; });
+    var todayN = week.filter(function (p) { return U.daysFrom(sel.nextVisit(p)) === 0; }).length;
+    var sub = todayN ? (todayN === 1 ? '1 visit today.' : todayN + ' visits today.') : 'No visits today.';
     var stairs = F.Pages.stairs(pts);
 
     var feed = [];
@@ -67,6 +71,10 @@
       html: h`
       ${F.Pages.head(st.clinic.team, h`Good <em class="it">${greet}</em>, ${me.name}`, sub, h`<a class="btn btn-primary" href="#/add">${ic('plus')} Add patient</a>`)}
       ${welcomeCard(me)}
+      <section class="sec week-sec" data-rise style="--d:1" aria-labelledby="h-week">
+        <div class="sec-head"><h2 id="h-week">Today and this week</h2><a class="small" href="#/visit">Visit mode</a></div>
+        ${week.length ? h`<ul class="card-list">${week.map(function (p) { var nv = sel.nextVisit(p), d0 = U.daysFrom(nv) === 0; return h`<li class="${d0 ? 'is-today' : ''}"><span class="week-when"><b>${U.fmtSmart(nv)}</b><span class="small muted">${U.clock(nv)}</span></span>${U.avatar(p)}<div class="grow"><a class="title" href="#/patients/${p.id}">${sel.full(p)}</a><div class="small muted">Level ${p.level}, ${sel.level(p.level).name}</div></div><a class="btn btn-sm ${d0 ? 'btn-primary' : ''}" href="#/visit/${p.id}">Start visit</a></li>`; })}</ul>` : h`<p class="muted" style="margin:.25rem 0 0">No visits booked this week.</p>`}
+      </section>
       <div class="stats">
         <a class="stat" href="#/patients" data-rise style="--d:1">${U.tile('users', 1)}<b data-count="${pts.length}">${pts.length}</b><span>Patients enrolled</span></a>
         <a class="stat" href="#/patients?f=novisit" data-rise style="--d:2">${U.tile('calendar', 5)}<b data-count="${novisit.length}">${novisit.length}</b><span>No visit booked</span></a>
@@ -76,23 +84,23 @@
       <div class="grid2">
         <section class="sec" data-rise style="--d:5" aria-labelledby="h-novisit">
           <div class="sec-head"><h2 id="h-novisit">No visit booked</h2><a class="small" href="#/patients?f=novisit">See all</a></div>
-          ${novisit.length ? h`<ul class="card-list">${novisit.slice(0, 5).map(function (p) { var lv = sel.lastVisit(p); return h`<li>${U.avatar(p)}<div class="grow"><a class="title" href="#/patients/${p.id}">${sel.full(p)}</a><div class="small muted">Last visit ${lv ? U.fmtFull(lv) : 'not recorded'}</div></div><a class="btn btn-sm" href="#/patients/${p.id}">Open</a></li>`; })}</ul>${novisit.length > 5 ? h`<p class="small muted" style="margin:.5rem 0 0">And ${novisit.length - 5} more.</p>` : ''}` : U.empty('Every patient has a visit booked', 'New enrolments show up here until a visit is booked.')}
+          ${novisit.length ? h`<ul class="card-list">${novisit.slice(0, 5).map(function (p) { var lv = sel.lastVisit(p); return h`<li>${U.avatar(p)}<div class="grow"><a class="title" href="#/patients/${p.id}">${sel.full(p)}</a><div class="small muted">${p.transferred ? 'Transferred · no adult visit booked' : 'Last visit ' + (lv ? U.fmtSmart(lv) : 'not recorded')}</div></div><a class="btn btn-sm" href="#/patients/${p.id}">Open</a></li>`; })}</ul>${novisit.length > 5 ? h`<p class="small muted" style="margin:.5rem 0 0">And ${novisit.length - 5} more.</p>` : ''}` : U.empty('Every patient has a visit booked', 'New enrolments show up here until a visit is booked.')}
         </section>
         ${coord ? h`<section class="sec" data-rise style="--d:6" aria-labelledby="h-cards">
           <div class="sec-head"><h2 id="h-cards">Cards to hand out</h2><a class="small" href="#/cards">Cards</a></div>
-          ${nocard.length ? h`<ul class="card-list">${nocard.map(function (p) { return h`<li>${U.avatar(p)}<div class="grow"><a class="title" href="#/patients/${p.id}">${sel.full(p)}</a><div class="small muted">Folio ID ${sel.fid(p.folioId)} · no card yet</div></div><a class="btn btn-sm btn-primary" href="#/cards">Assign card</a></li>`; })}</ul>` : U.empty('Every patient has a card', 'New enrolments show up here.')}
+          ${nocard.length ? h`<ul class="card-list">${nocard.map(function (p) { return h`<li>${U.avatar(p)}<div class="grow"><a class="title" href="#/patients/${p.id}">${sel.full(p)}</a><div class="small muted">${F.displayId(p)}</div></div><a class="btn btn-sm btn-primary" href="#/cards">Assign card</a></li>`; })}</ul>` : U.empty('Every patient has a card', 'New enrolments show up here.')}
         </section>` : h`<section class="sec" data-rise style="--d:6" aria-labelledby="h-ready">
           <div class="sec-head"><h2 id="h-ready">Ready to advance</h2><a class="small" href="#/visit">Visit mode</a></div>
-          ${ready.length ? h`<ul class="card-list">${ready.map(function (p) { return h`<li class="is-ready">${U.avatar(p)}<div class="grow"><a class="title" href="#/patients/${p.id}">${sel.full(p)}</a><div class="small muted">Level ${p.level} to ${Math.min(p.level + 1, 10)} · ${sel.level(p.level).goal} · ${sel.ownCount(p)} of ${sel.currentSkills(p).length} skills on their own</div></div><a class="btn btn-sm btn-primary" href="#/visit/${p.id}">Start visit</a></li>`; })}</ul>` : U.empty('No one is ready yet', 'Skills still being practised.')}
+          ${ready.length ? h`<ul class="card-list">${ready.map(function (p) { return h`<li class="is-ready">${U.avatar(p)}<div class="grow"><a class="title" href="#/patients/${p.id}">${sel.full(p)}</a><div class="small muted">Level ${p.level} to ${Math.min(p.level + 1, 10)} · ${sel.ownCount(p)} of ${sel.currentSkills(p).length} skills signed off</div></div><a class="btn btn-sm btn-primary" href="#/visit/${p.id}">Start visit</a></li>`; })}</ul>` : U.empty('No one is ready yet', 'Skills still being practised.')}
         </section>`}
         <section class="sec taped" data-rise style="--d:7" aria-labelledby="h-dist">
           <div class="sec-head"><h2 id="h-dist">Where patients are</h2><a class="small" href="#/levels">Levels</a></div>
           ${stairs}
-          <p class="small muted" style="margin:.75rem 0 0">Each step is a level. The number above is how many patients are on it. Choose a step to see who is there.</p>
+          <p class="small muted" style="margin:.75rem 0 0">Choose a step to see who is there.</p>
         </section>
         <section class="sec" data-rise style="--d:8" aria-labelledby="h-act">
           <div class="sec-head"><h2 id="h-act">Recent activity</h2><a class="small" href="#/access">Access log</a></div>
-          <ul class="card-list">${feed.slice(0, 7).map(function (f) { return h`<li><span class="muted small" style="width:3.8rem;flex:none">${U.fmt(f.t)}</span><a href="#/patients/${f.pid}" class="grow" style="text-decoration:none">${f.text}</a></li>`; })}</ul>
+          <ul class="card-list">${feed.slice(0, 7).map(function (f) { return h`<li><span class="muted small" style="width:5.6rem;flex:none">${U.fmtSmart(f.t)}</span><a href="#/patients/${f.pid}" class="grow" style="text-decoration:none">${f.text}</a></li>`; })}</ul>
         </section>
       </div>`
     };

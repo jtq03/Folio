@@ -1,11 +1,18 @@
 /* Visit mode: a focused 3-step flow. Review skills, decide, write one note, sign off with the red star. */
 (function (F) {
   var h = F.UI.h, ic = F.UI.ic, S = F.Store, sel = S.sel, U = F.UI, A = S.act;
+  /* The teen's view of one skill: latest readiness check, else the area view from setup (same as the profile) */
+  function skillView(p, s) {
+    var c = (p.checks || []).length ? p.checks[p.checks.length - 1] : null;
+    return (c && F.checkSkillView(c.answers, s.id)) || (p.selfCheck && p.selfCheck.skills && p.selfCheck.skills[s.area]) || '';
+  }
   function fresh(pid) { F.ui.v = { pid: pid, step: 1, mode: 'advance', inPerson: false, confirmed: false, override: false, kind: 'Visit takeaway', text: '', shared: true, done: null }; }
 
   F.actions.vskill = function (el) { A.setSkill(el.dataset.pid, el.dataset.sid, el.dataset.v); };
   F.actions.vplace = function (el) { var r = A.placeFromCheck(el.dataset.pid); if (r) U.toast('Starting at Level ' + r.level + '. Check each skill with them.'); };
   F.actions.vstep = function (el) { F.ui.v.step = +el.dataset.v; F.rerender(true); };
+  /* J1: mark (or unmark) this as the teen's last paediatric visit. Saves at once (p.lastPaeds). */
+  F.actions.vlastPaeds = function (el) { var p = sel.patient(el.dataset.pid); A.markLastPaeds(p.id, el.checked); U.toast(el.checked ? 'Marked as ' + p.first + "'s last paediatric visit" : 'No longer marked as the last paediatric visit'); };
   F.actions.vmode = function (el) { F.ui.v.mode = el.dataset.v; F.ui.v.warn = false; F.rerender(false); };
   /* Decide step: the Next button looks disabled until the boxes are ticked, but still answers a click with a red notice
      that says what to tick (a truly disabled button gives no feedback at all). */
@@ -25,15 +32,24 @@
     }
     var lv = A.advance(p.id, { text: v.text.trim(), kind: v.kind, shared: v.shared });
     v.done = { level: lv, transfer: p.transferred }; F.rerender(true);
-    U.toast(p.transferred ? 'Transfer complete' : p.first + ' is now Level ' + lv + '. They see it in the app.', true);
+    U.toast(p.transferred ? 'Transfer complete' : p.first + ' is now Level ' + lv + '. ' + p.first + ' sees it in the app.', true);
   };
 
+  /* Booked today first, by time. Then everyone else, ready to advance first. */
   F.Pages.visitPicker = function () {
-    var pts = S.get().patients.slice().sort(function (a, b) { var r = { ready: 0, track: 1, transferred: 2 }; return r[sel.status(a)] - r[sel.status(b)]; });
+    var all = S.get().patients, R = { ready: 0, track: 1, transferred: 2 };
+    var isToday = function (p) { var nv = sel.nextVisit(p); return nv && U.daysFrom(nv) === 0; };
+    var booked = all.filter(isToday).sort(function (a, b) { return sel.nextVisit(a) < sel.nextVisit(b) ? -1 : 1; });
+    var rest = all.filter(function (p) { return !isToday(p); }).sort(function (a, b) { return R[sel.status(a)] - R[sel.status(b)] || (a.first < b.first ? -1 : 1); });
+    var row = function (p, when) { return h`<tr>${when ? h`<td class="nowrap"><b>${U.clock(sel.nextVisit(p)) || 'Today'}</b></td>` : ''}<td><div class="row">${U.avatar(p, 36)}<b>${sel.full(p)}</b></div></td><td>${p.level} · ${sel.level(p.level).name}</td><td>${sel.ownCount(p)} of ${sel.currentSkills(p).length} <span class="small muted">(${sel.need(p)} needed)</span></td><td>${U.statusPill(p)}</td><td style="text-align:right"><a class="btn btn-sm ${when || sel.status(p) === 'ready' ? 'btn-primary' : ''}" href="#/visit/${p.id}">Start visit</a></td></tr>`; };
+    var table = function (list, when, cap) { return h`<div class="table-wrap sec plain" style="padding:.5rem"><table class="data"><caption class="sr">${cap}</caption><thead><tr>${when ? h`<th scope="col">Time</th>` : ''}<th scope="col">Patient</th><th scope="col">Level</th><th scope="col">Signed off</th><th scope="col">Status</th><th scope="col"><span class="sr">Start</span></th></tr></thead>
+      <tbody>${list.map(function (p) { return row(p, when); })}</tbody></table></div>`; };
     return { title: 'Visit mode', html: h`
-      ${F.Pages.head('Visit mode', h`Who is in <em class="it">today</em>?`, 'A focused view for the visit itself: review skills, decide, write one note. No extra forms.')}
-      <div class="table-wrap sec plain" style="padding:.5rem"><table class="data"><caption class="sr">Choose a patient to start a visit</caption><thead><tr><th scope="col">Patient</th><th scope="col">Level</th><th scope="col">Level goal</th><th scope="col">Skills on their own</th><th scope="col">Status</th><th scope="col"><span class="sr">Start</span></th></tr></thead>
-      <tbody>${pts.map(function (p) { return h`<tr><td><div class="row">${U.avatar(p, 36)}<b>${sel.full(p)}</b></div></td><td>${p.level} · ${sel.level(p.level).name}</td><td>${sel.level(p.level).goal}</td><td>${sel.ownCount(p)} of ${sel.currentSkills(p).length} <span class="small muted">(${sel.need(p)} needed)</span></td><td>${U.statusPill(p)}</td><td style="text-align:right"><a class="btn btn-sm ${sel.status(p) === 'ready' ? 'btn-primary' : ''}" href="#/visit/${p.id}">Start visit</a></td></tr>`; })}</tbody></table></div>` };
+      ${F.Pages.head('Visit mode', h`Who is in <em class="it">today</em>?`, '')}
+      <h2 id="vp-today">Booked today</h2>
+      ${booked.length ? table(booked, true, 'Booked today') : h`<p class="muted">No visits booked today.</p>`}
+      <h2 id="vp-rest" style="margin-top:1.5rem">Not booked today</h2>
+      ${table(rest, false, 'Not booked today')}` };
   };
 
   F.Pages.visit = function (params) {
@@ -64,26 +80,28 @@
       var place = chk ? F.checkPlace(chk.answers) : null, firstPlace = place && p.level === 1 && !((p.plant && p.plant.events) || []).some(function (e) { return e.type === 'signOff'; }) && place.level > 1;
       body = h`<h2>Level ${p.level} goal: ${L.goal}</h2>
         ${firstPlace ? h`<div class="notice">${ic('info')}<span>${p.first}'s readiness check suggests starting at Level ${place.level}: ${sel.level(place.level).goal}. Use it only as a starting point you agree with ${p.first}. <button class="btn btn-sm" data-action="vplace" data-pid="${p.id}">Start at Level ${place.level}</button></span></div>` : ''}
-        ${p.questions.length ? h`<div class="vq"><div class="eyebrow">${p.first}'s questions for this visit</div><ul>${p.questions.map(function (x) { return h`<li>${x}</li>`; })}</ul></div>` : ''}
-        ${(p.goals || []).length ? h`<div class="vq"><div class="eyebrow">${p.first}'s goals</div><ul>${p.goals.map(function (g) { var q = F.checkItem(g.id); return q ? h`<li>${q.goal} <span class="muted small">· ${g.done.filter(Boolean).length} of 3 steps done</span></li>` : ''; })}</ul></div>` : ''}
+        ${p.questions.length ? h`<div class="vq"><p class="sub-label">${p.first}'s questions for this visit</p><ul>${p.questions.map(function (x) { return h`<li>${x}</li>`; })}</ul></div>` : ''}
+        ${(p.goals || []).length ? h`<div class="vq"><p class="sub-label">${p.first}'s goals</p><ul>${p.goals.map(function (g) { var q = F.checkItem(g.id); return q ? h`<li>${q.goal} <span class="muted small">· ${g.done.filter(Boolean).length} of 3 steps done</span></li>` : ''; })}</ul></div>` : ''}
         ${cs.map(function (s) {
-          return h`<div class="visit-skill" data-skill="${s.id}"><div><b>${s.name}</b><div class="small">${s.can}</div></div>
+          var vw = skillView(p, s);
+          return h`<div class="visit-skill" data-skill="${s.id}"><div><b>${s.name}</b><div class="small">${s.can}</div>${vw ? h`<span class="says-pill">${U.pill(p.first + ' says: ' + F.CHECK_WORD[vw], vw)}</span>` : ''}</div>
           <div class="seg" role="group" aria-label="${s.name} status">${['learning', 'help', 'own'].map(function (k) { return h`<button data-action="vskill" data-pid="${p.id}" data-sid="${s.id}" data-v="${k}" aria-pressed="${String(p.skills[s.id] === k)}">${F.SKILL_STATUS[k]}</button>`; })}</div></div>`; })}
-        <div class="vmeds"><div><b>Medications and allergies</b><div class="small muted">${p.medsConfirmed ? 'Last confirmed ' + U.fmtFull(p.medsConfirmed.date) + ' by ' + p.medsConfirmed.by : 'Not confirmed yet'}${sel.medsStale(p) ? '. Adult doctors see a "may be out of date" note until it is confirmed.' : '.'}</div></div><button class="btn btn-sm ${sel.medsStale(p) ? 'btn-primary' : ''}" data-action="confirmMeds" data-pid="${p.id}">${ic('check', 16)} ${sel.medsStale(p) ? 'Confirm with ' + p.first : 'Confirm again'}</button></div>
-        <div class="row between" style="margin-top:1.25rem"><span class="muted">${own} of ${cs.length} on their own · ${req} needed to advance</span><button class="btn btn-primary" data-action="vstep" data-v="2">Next: decide ${ic('arrow', 16)}</button></div>`;
+        <div class="vmeds"><b>${sel.medsStale(p) ? 'Medications not confirmed' : 'Medications confirmed ' + U.fmtSmart(p.medsConfirmed.date)}</b><button class="btn btn-sm ${sel.medsStale(p) ? 'btn-primary' : ''}" data-action="confirmMeds" data-pid="${p.id}">${ic('check', 16)} ${sel.medsStale(p) ? 'Confirm' : 'Confirm again'}</button></div>
+        <div class="row between" style="margin-top:1.25rem"><span class="muted">${own} of ${cs.length} On my own · ${req} needed to advance</span><button class="btn btn-primary" data-action="vstep" data-v="2">Next: decide ${ic('arrow', 16)}</button></div>`;
     } else if (v.step === 2) {
       var meets = own >= req, needOverride = v.mode === 'advance' && !meets;
       var cfg = S.get().program, ok = v.mode === 'hold' || ((!cfg.inPerson || v.inPerson) && v.confirmed && (!needOverride || v.override));
-      var missing = v.mode === 'hold' ? [] : [cfg.inPerson && !v.inPerson ? 'I reviewed these skills in person' : '', !v.confirmed ? p.first + ' confirms they are ready' : '', needOverride && !v.override ? 'Advance even though fewer skills are on their own' : ''].filter(Boolean);
+      var missing = v.mode === 'hold' ? [] : [cfg.inPerson && !v.inPerson ? 'I reviewed these skills in person' : '', !v.confirmed ? p.first + ' confirms being ready' : '', needOverride && !v.override ? 'Advance even though fewer skills are On my own' : ''].filter(Boolean);
       body = h`<h2>Decide</h2>
-        <div class="notice">${ic('info')}<span>${meets ? own + ' of ' + cs.length + ' Level ' + p.level + ' skills are on their own. That meets the ' + req + ' needed.' : 'Only ' + own + ' of ' + cs.length + ' Level ' + p.level + ' skills are on their own. ' + req + ' are needed. You can still advance and leave a note.'}</span></div>
-        <label class="choice"><input type="radio" name="vm" ${v.mode === 'advance' ? 'checked' : ''} data-action="vmode" data-v="advance"><span><b>${top ? 'Complete final sign-off and transfer' : 'Advance to Level ' + nx.n + ': ' + nx.name}</b><br><span class="muted small">${top ? 'Marks the transfer complete.' : 'Next goal: ' + nx.goal + '. ' + nx.leads + '. ' + nx.unlocks + ' unlock.'}</span></span></label>
-        <label class="choice"><input type="radio" name="vm" ${v.mode === 'hold' ? 'checked' : ''} data-action="vmode" data-v="hold"><span><b>Hold at Level ${p.level}</b><br><span class="muted small">Keep practising. Progress pauses, it never costs a level.</span></span></label>
+        <div class="notice">${ic('info')}<span>${meets ? own + ' of ' + cs.length + ' Level ' + p.level + ' skills are On my own. That meets the ' + req + ' needed.' : 'Only ' + own + ' of ' + cs.length + ' Level ' + p.level + ' skills are On my own. ' + req + ' are needed. You can still advance and leave a note.'}</span></div>
+        <label class="choice"><input type="radio" name="vm" ${v.mode === 'advance' ? 'checked' : ''} data-action="vmode" data-v="advance"><span><b>${top ? 'Complete final sign-off and transfer' : 'Next: Level ' + nx.n + ', ' + nx.name + '.'}</b></span></label>
+        <label class="choice"><input type="radio" name="vm" ${v.mode === 'hold' ? 'checked' : ''} data-action="vmode" data-v="hold"><span><b>Hold at Level ${p.level}</b><br><span class="muted small">Progress pauses. It never costs a level.</span></span></label>
         ${v.mode === 'advance' ? h`<div class="divider-label"><span class="eyebrow">Before you sign off</span></div>
           ${cfg.inPerson ? h`<label class="check"><input type="checkbox" ${v.inPerson ? 'checked' : ''} data-bind="vi"><span>I reviewed these skills in person at a routine visit</span></label>` : ''}
-          <label class="check"><input type="checkbox" ${v.confirmed ? 'checked' : ''} data-bind="vc"><span>${p.first} confirms they are ready to move up</span></label>
-          ${needOverride ? h`<label class="check"><input type="checkbox" ${v.override ? 'checked' : ''} data-bind="vo"><span>Advance even though fewer than ${req} skills are on their own (note required)</span></label>` : ''}
-          <p class="small muted">Family is informed, not given a veto.</p>` : ''}
+          <label class="check"><input type="checkbox" ${v.confirmed ? 'checked' : ''} data-bind="vc"><span>${p.first} confirms being ready to move up</span></label>
+          ${needOverride ? h`<label class="check"><input type="checkbox" ${v.override ? 'checked' : ''} data-bind="vo"><span>Advance even though fewer than ${req} skills are On my own (note required)</span></label>` : ''}
+` : ''}
+        <label class="check last-paeds"><input type="checkbox" ${p.lastPaeds ? 'checked' : ''} data-change="vlastPaeds" data-pid="${p.id}"><span>This is ${p.first}'s last paediatric visit</span></label>
         <div class="row between" style="margin-top:1.25rem"><button class="btn" data-action="vstep" data-v="1">${ic('back', 16)} Back</button><button class="btn btn-primary ${ok ? '' : 'is-off'}" data-action="vdecide" ${ok ? '' : h`aria-disabled="true" aria-describedby="v-need"`}>Next: note ${ic('arrow', 16)}</button></div>
         ${!ok && v.warn && missing.length ? h`<p class="notice notice-err" id="v-need" role="alert" tabindex="-1">${ic('alert')}<span>Tick ${missing.length === 1 ? 'this box' : 'these boxes'} first: ${missing.join('; ')}.</span></p>` : !ok ? h`<p class="small muted v-need-hint" id="v-need">Tick the boxes above to continue.</p>` : ''}`;
     } else {
@@ -96,8 +114,8 @@
         <button class="btn ${v.mode === 'advance' ? 'btn-cta' : 'btn-primary'}" data-action="vfinish" ${needNote ? h`data-need="1"` : ''} ${can ? '' : 'disabled aria-disabled="true"'}>${v.mode === 'advance' ? (top ? 'Sign off and complete transfer' : 'Sign off Level ' + nx.n) : 'Save visit'}</button></div>`;
     }
     return { title: 'Visit with ' + p.first, html: h`
-      <a class="crumb" href="#/patients/${p.id}">${ic('back', 16)} ${sel.full(p)}</a>
-      ${F.Pages.head('Visit mode · Level ' + p.level + ' ' + sel.level(p.level).name, h`Visit with <em class="it">${p.first}</em>`, '', h`<a class="btn btn-quiet" href="#/visit">Exit visit</a>`)}
+      <a class="crumb crumb-icon" href="#/patients/${p.id}" aria-label="Back to ${sel.full(p)}" title="Back to ${sel.full(p)}">${ic('back', 18)}</a>
+      ${F.Pages.head('', h`Visit with <em class="it">${p.first}</em>`, 'Level ' + p.level + ', ' + sel.level(p.level).name, h`<a class="btn btn-quiet" href="#/visit">Exit visit</a>`)}
       ${stepper}<section class="sec" style="max-width:860px">${body}</section>` };
   };
   F.actions.vreset = function () { F.ui.v = null; };

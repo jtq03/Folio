@@ -227,6 +227,21 @@
   function fmtFull(iso) { if (!iso) return 'Never'; var x = d(iso); return MON[x.getMonth()] + ' ' + x.getDate() + ', ' + x.getFullYear(); }
   function fmtTime(iso) { var x = d(iso), hr = x.getHours(), m = ('0' + x.getMinutes()).slice(-2); return MON[x.getMonth()] + ' ' + x.getDate() + ', ' + ((hr % 12) || 12) + ':' + m + (hr < 12 ? ' am' : ' pm'); }
   function monthYear(iso) { var x = d(iso); return MON[x.getMonth()] + ' ' + x.getFullYear(); }
+  /* Clock time only, "2:30 pm" (empty for a date with no time part) */
+  function clock(iso) { if (!iso || String(iso).length <= 10) return ''; var x = d(iso), hr = x.getHours(); return ((hr % 12) || 12) + ':' + ('0' + x.getMinutes()).slice(-2) + (hr < 12 ? ' am' : ' pm'); }
+  /* Whole days from today (local) to a date: 0 today, 1 tomorrow, -1 yesterday */
+  function daysFrom(iso) { var x = d(String(iso).slice(0, 10)), n = new Date(); n.setHours(12, 0, 0, 0); return Math.round((x - n) / 864e5); }
+  /* Dates people read at a glance: "Today", "Tomorrow", "In 8 days", "Yesterday", "3 days ago" within 14 days,
+     "Dec 14" in the current year, "Jan 14, 2027" otherwise. withTime adds ", 2:30 pm" when the ISO string has a time. */
+  function fmtSmart(iso, withTime) {
+    if (!iso) return 'Never';
+    var n = daysFrom(iso), x = d(String(iso).slice(0, 10)), s;
+    if (n === 0) s = 'Today'; else if (n === 1) s = 'Tomorrow'; else if (n === -1) s = 'Yesterday';
+    else if (n > 1 && n <= 14) s = 'In ' + n + ' days'; else if (n < -1 && n >= -14) s = -n + ' days ago';
+    else s = MON[x.getMonth()] + ' ' + x.getDate() + (x.getFullYear() === new Date().getFullYear() ? '' : ', ' + x.getFullYear());
+    var t = withTime ? clock(iso) : '';
+    return t ? s + ', ' + t : s;
+  }
 
   /* ---------- Toast ---------- */
   function toast(msg, withStar) {
@@ -336,14 +351,21 @@
   }
 
   F.UI = { h: h, raw: raw, esc: esc, ic: ic, star: star, mark: mark, wordmark: wordmark, mascot: mascot, plantImg: plantImg, visChip: visChip, lvbar: lvbar, tile: tile, stairs: stairs, avatar: avatar, avatarSvg: avatarSvg, pill: pill, statusPill: statusPill, skillPill: skillPill,
-    empty: empty, eyebrow: eyebrow, qr: qr, cardQr: cardQr, stamp: stamp, fmt: fmt, fmtFull: fmtFull, fmtTime: fmtTime, monthYear: monthYear, toast: toast, modal: modal, closeModal: closeModal,
+    empty: empty, eyebrow: eyebrow, qr: qr, cardQr: cardQr, stamp: stamp, fmt: fmt, fmtFull: fmtFull, fmtTime: fmtTime, monthYear: monthYear, fmtSmart: fmtSmart, clock: clock, daysFrom: daysFrom, toast: toast, modal: modal, closeModal: closeModal,
     formModal: formModal, confirmModal: confirmModal, createApp: createApp };
 
   F.UI.cardFace = function (p, side) {
     var c = p.card || {}, cls = 'fcard ' + side + ' ' + (c.shape || 'rounded') + (c.status === 'inactive' ? ' inactive' : '');
     /* v4 card: Green 800, cream wordmark, contactless mark, a Blue 300 circle, the name and a large Folio ID */
     if (side === 'front') return h`<div class="${cls}"><span class="fc-circle" aria-hidden="true"></span><div class="fc-top"><span class="fc-brand">${wordmark('', true)}</span><span class="fc-nfc">${ic('nfc', 20)}</span></div><div class="fc-bottom"><div class="fc-name">${p.first} ${p.last}</div><div class="fc-id">${F.Store.sel.fid(p.folioId)}</div><div class="fc-tag">Folio ID${p.cardId ? ' · Card ' + String(p.cardId).toUpperCase() : ''}</div></div></div>`;
-    return h`<div class="${cls}"><div class="qrbox">${cardQr(p, 200)}</div><div class="fc-right"><h4>Tap or scan</h4><p><b>TAP</b> Hold the card to a phone (NFC chip inside)</p><p><b>SCAN</b> Point a camera at the code</p><p><b>TYPE</b> folio.example/id and the number on the front${p.cardId ? ', or ' + String(p.cardId).toUpperCase() : ''}</p></div></div>`;
+    return h`<div class="${cls}"><div class="qrbox">${cardQr(p, 200)}</div><div class="fc-right"><h4>Tap or scan</h4><p><b>TAP</b> Hold the card to a phone (NFC chip inside)</p><p><b>SCAN</b> Point a camera at the code</p></div></div>`;
+  };
+  /* One id per patient, everywhere: the code printed on their card (FO-1004) when they have one, else the 8-digit
+     Folio ID with a space (8314 0572). Search still matches both (sel.byAnyId, the Patients search). */
+  F.displayId = function (p) {
+    if (!p) return '';
+    var c = p.cardId || (p.card && p.card.cardId);
+    return c ? String(c).toUpperCase() : F.Store.sel.fid(p.folioId);
   };
   F.root = new URL('../../', ROOT_SRC).href;
   F.cardUrl = function (token) { return F.root + 'card/?t=' + encodeURIComponent(token); };

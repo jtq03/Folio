@@ -34,6 +34,10 @@
     if (m) return m; if (get(PKEY)) { put(KEY, 'teen'); return 'teen'; } return ''; }
   function pt() { return st && st.pid ? sel.patient(st.pid) : null; }
   function nick(p) { return F.nickname ? F.nickname(p) : p.first; }
+  /* One id everywhere (ui.js F.displayId): the code on the card, else the 8-digit Folio ID */
+  function idOf(p) { return F.displayId ? F.displayId(p) : (p.cardId ? sel.cardId(p) : sel.fid(p.folioId)); }
+  /* Team-only demo tools show with ?demo=1 (app.js remembers it for the session) */
+  function demoOn() { try { return F.demoOn ? F.demoOn() : /demo=1/.test(location.search + location.hash); } catch (e) { return false; } }
 
   /* ---------- Mount ---------- */
   function mount() {
@@ -80,12 +84,14 @@
 
   /* ---------- Pieces ---------- */
   function back(to, label) { return h`<button type="button" class="fw-back" data-action="fwGo" data-to="${to}"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg><span>${label || 'Back'}</span></button>`; }
-  function stepOf(n) { return h`<p class="fw-step">Step ${n} of 4</p>`; }
+  function stepOf(n, extra) { return h`<p class="fw-step">Step ${n} of 4${extra || ''}</p>`; }
   function point(icon, n, text) { return h`<li><span class="ios-tile t${n}" aria-hidden="true">${ic(icon, 22)}</span><span>${text}</span></li>`; }
   var SKILL_ICON = { know: 'book', manage: 'clock', speak: 'message', run: 'visit', support: 'users' }, ST_ICON = { own: 'circlecheck', help: 'hand', learning: 'sprout' };
   function skillOf(id) { return F.AREAS.filter(function (k) { return k.id === id; })[0]; }
   function chip(v) { return h`<span class="ios-st s-${v}">${ic(ST_ICON[v], 16)}${F.CHECK_WORD[v]}</span>`; }
   function chevL() { return raw('<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>'); }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dShort(iso) { var d = new Date(String(iso).slice(0, 10) + 'T12:00:00'); if (isNaN(d.getTime())) return ''; return MON[d.getMonth()] + ' ' + d.getDate() + (d.getFullYear() === new Date().getFullYear() ? '' : ', ' + d.getFullYear()); }
   function closeBtn() { return h`<button type="button" class="fw-link fw-close" data-action="fwCancel">Close</button>`; }
   /* The last saved check. During a retake, "before" means the one before today's answers are saved. */
   function lastCheck(p, before) { var c = (p && p.checks) || []; return c.length ? c[c.length - 1] : null; }
@@ -101,10 +107,10 @@
       <div class="fw-brand">${U.wordmark()}</div>
       <div class="fw-art fw-mascot" aria-hidden="true">${U.mascot(150)}</div>
       <h1 id="fw-h" tabindex="-1">Take over your care, one step at a time.</h1>
-      <p class="fw-lead">Your clinic signs off each step with you. Folio keeps your story so new doctors don't start from zero.</p>
+      <p class="fw-lead">Your clinic set this up for you.</p>
       <div class="fw-acts">
         <button type="button" class="ios-btn" data-action="fwGo" data-to="find" data-path="teen">Set up Folio</button>
-        ${st.replay ? h`<button type="button" class="fw-link" data-action="fwCancel">Back to the app</button>` : h`<button type="button" class="fw-link" data-action="fwDemo">Folio team: open the demo</button>`}
+        ${st.replay ? h`<button type="button" class="fw-link" data-action="fwCancel">Back to the app</button>` : demoOn() ? h`<button type="button" class="fw-link" data-action="fwDemo">Folio team: open the demo</button>` : ''}
       </div></div>`;
 
     if (s === 'find') {
@@ -113,13 +119,16 @@
         ${back('hello')}
         ${stepOf(1)}
         <h1 id="fw-h" tabindex="-1">Find your profile</h1>
-        <p class="fw-lead" id="fw-hint">Your clinic already started it. Type the 8 numbers on your Folio card, or the code on your Folio tag, like FO-1004.</p>
+        <p class="fw-lead" id="fw-hint">Scan your card or type the code on it.</p>
         ${F.scan ? h`<div class="fw-scanrow"><button type="button" class="ios-btn sec fw-scanbtn" data-action="fwScan">${ic('qr', 22)} Scan your card</button></div><p class="fw-ordiv">or type it</p>` : ''}
-        <div class="ios-list"><label class="ios-field" for="fw-id"><span class="fw-lbl">Folio ID or card code</span><input id="fw-id" name="id" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go" maxlength="16" value="${st.typed || ''}" aria-describedby="${st.err ? 'fw-err fw-hint' : 'fw-hint'}" ${st.err ? h`aria-invalid="true"` : ''}></label></div>
+        <div class="ios-list"><label class="ios-field" for="fw-id"><span class="fw-lbl">Card code</span><input id="fw-id" name="id" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go" maxlength="16" value="${st.typed || ''}" aria-describedby="${st.err ? 'fw-err fw-hint' : 'fw-hint'}" ${st.err ? h`aria-invalid="true"` : ''}></label></div>
         ${st.err ? h`<p class="fw-err" id="fw-err" role="alert">${ic('info', 16)} ${st.err}</p>` : ''}
         <div class="fw-acts"><button type="submit" class="ios-btn">Find my profile</button></div>
-        <details class="fw-demo"><summary>Demo numbers for the Folio team</summary>
-          <div class="ios-list">${demo.map(function (x) { return h`<button type="button" class="ios-row" data-action="fwFill" data-id="${x.folioId}"><span class="ios-rt"><b>${sel.full(x)}, ${x.age}</b><small>Level ${x.level} · ${sel.fid(x.folioId)}${x.cardId ? ' · ' + sel.cardId(x) : ''}</small></span></button>`; })}</div></details>
+        <details class="fw-help"><summary>I don't have my code</summary>
+          <ul class="fw-help-list"><li>It's on the front of your card and in your clinic letter.</li><li>No card yet? You get it at your next visit. Your clinic letter has the same code.</li><li>Still stuck? Ask your diabetes clinic.</li></ul>
+          <p class="fw-note">Nothing is lost if you stop here.</p></details>
+        ${demoOn() ? h`<details class="fw-demo"><summary>Demo numbers for the Folio team</summary>
+          <div class="ios-list">${demo.map(function (x) { return h`<button type="button" class="ios-row" data-action="fwFill" data-id="${x.folioId}"><span class="ios-rt"><b>${sel.full(x)}, ${x.age}</b><small>Level ${x.level} · ${idOf(x)}</small></span></button>`; })}</div></details>` : ''}
       </form>`;
     }
 
@@ -130,11 +139,11 @@
         <div class="fw-av">${U.avatar(p, 104)}</div>
         <h1 id="fw-h" tabindex="-1">Is this you?</h1>
         <p class="fw-name">${sel.full(p)}</p>
-        <p class="fw-note fw-ids">Folio ID ${sel.fid(p.folioId)}${p.cardId ? ' · Card ' + sel.cardId(p) : ''}</p>
+        <p class="fw-note fw-ids">Card code ${idOf(p)}</p>
         <p class="fw-lead">Age ${p.age} · ${p.condition}<br>${S.get().clinic.org}, ${S.get().clinic.team.toLowerCase()}</p>
         <div class="fw-acts">
           <button type="button" class="ios-btn" data-action="fwGo" data-to="privacy">Yes, that\'s me</button>
-          <button type="button" class="ios-btn sec" data-action="fwGo" data-to="find">Try another number</button>
+          <button type="button" class="ios-btn sec" data-action="fwGo" data-to="find">Try another code</button>
         </div></div>`;
     }
 
@@ -144,11 +153,10 @@
         ${stepOf(2)}
         <h1 id="fw-h" tabindex="-1">Your space, your call</h1>
         <ul class="fw-points">
-          ${point('edit', 1, 'Your clinic started your profile. You add the rest, like what you want new doctors to know.')}
-          ${point('card', 3, 'New doctors only see it when you tap or show your card. You can see every time it is opened.')}
-          ${point('lock', 4, 'Folio never shows your glucose numbers and never stores your health records.')}
+          ${point('edit', 1, 'Your clinic started it. You add the rest.')}
+          ${point('card', 3, 'New doctors only see it after you say yes in the app.')}
+          ${point('lock', 4, 'Folio never shows your glucose numbers.')}
         </ul>
-        <p class="fw-note">Change any of this in About me, under Sharing and privacy.</p>
         <div class="fw-acts"><button type="button" class="ios-btn" data-action="fwGo" data-to="yours">Got it</button></div></div>`;
     }
 
@@ -176,16 +184,12 @@
       var last = lastCheck(p);
       return h`<div class="fw-scr">
         ${st.retake ? closeBtn() : back('yours')}
-        ${st.retake ? '' : stepOf(4)}
+        ${st.retake ? '' : stepOf(4, ' · about 3 min')}
         <h1 id="fw-h" tabindex="-1">Where are you now?</h1>
-        <p class="fw-lead">${F.CHECK.length} quick questions about your diabetes care. Answer with what you really do today.</p>
-        <ul class="fw-points">
-          ${point('clock', 2, 'About 3 minutes. One question at a time.')}
-          ${point('check', 4, 'At the end you can pick up to 3 goals, each with small steps.')}
-          ${point('lock', 3, 'Your care team sees your answers at your next visit. They never change your level.')}
-        </ul>
-        ${last ? h`<p class="fw-note">Last check: ${U.fmtFull(last.date)}. You will see what changed.</p>` : ''}
-        <div class="fw-acts"><button type="button" class="ios-btn" data-action="fwCheckGo" data-i="0">Start</button><button type="button" class="ios-btn sec" data-action="${st.retake ? 'fwCancel' : 'fwGo'}" data-to="done">${st.retake ? 'Not now' : 'Skip for now'}</button></div></div>`;
+        <p class="fw-lead">${F.CHECK.length} quick questions${st.retake ? ', about 3 minutes' : ''}. It never changes your level.</p>
+        <p class="fw-note">Your care team talks it through with you at your next visit.</p>
+        ${last ? h`<p class="fw-note">Last check: ${dShort(last.date)}. You will see what changed.</p>` : ''}
+        <div class="fw-acts"><button type="button" class="ios-btn" data-action="fwCheckGo" data-i="0">Start</button><button type="button" class="ios-btn sec" data-action="${st.retake ? 'fwCancel' : 'fwGo'}" data-to="done">${st.retake ? 'Not now' : 'Skip'}</button></div></div>`;
     }
 
     if (s === 'cq') {
@@ -206,20 +210,23 @@
       return h`<div class="fw-scr">
         <div class="fw-qtop"><button type="button" class="fw-back" data-action="fwCheckGo" data-i="${F.CHECK.length - 1}">${chevL()}<span>Back</span></button>${st.retake ? closeBtn() : ''}</div>
         <h1 id="fw-h" tabindex="-1">Here is where you are</h1>
-        <p class="fw-lead">${any ? 'Each skill shows the middle of your three answers. Your care team talks it through with you at your next visit. It does not change your level.' : 'You skipped every question, so there is nothing to show yet. You can take the check any time from Levels.'}</p>
+        <p class="fw-lead">${!any ? 'You skipped every question, so there is nothing to show yet. You can take the check any time from Levels.' : goalOptions(st.ans).length ? 'Good start. Pick a goal to work on.' : 'Good start. You said On my own to everything.'}</p>
         ${any ? h`<div class="ios-list fw-res">${F.AREAS.filter(function (k) { return res[k.id]; }).map(function (k) { return h`<div class="ios-row has-tile"><span class="ios-tile t${F.AREAS.indexOf(k) % 5 + 1}" aria-hidden="true">${ic(SKILL_ICON[k.id], 22)}</span><span class="ios-rt"><b>${k.name}</b>${prevC && prevC.skills[k.id] ? h`<small>${change(prevC.skills[k.id], res[k.id])}</small>` : ''}</span>${chip(res[k.id])}</div>`; })}</div>` : ''}
-        ${any ? (function () { var pl = F.checkPlace(st.ans), PL = sel.level(pl.level); /* Level system v2: a suggested starting place for the care team to check */
-          return h`<p class="fw-note fw-place">Your answers fit best around Level ${pl.level}: ${PL.goal.charAt(0).toLowerCase() + PL.goal.slice(1)}. Your care team checks this with you.</p>`; })() : ''}
         <div class="fw-acts">${any && goalOptions(st.ans).length ? h`<button type="button" class="ios-btn" data-action="fwGo" data-to="cgoals">Pick my goals</button>` : ''}<button type="button" class="ios-btn ${any && goalOptions(st.ans).length ? 'sec' : ''}" data-action="fwCheckSave">${st.retake ? 'Save and finish' : 'Save and continue'}</button></div></div>`;
     }
 
     if (s === 'cgoals') {
-      var opts2 = goalOptions(st.ans), had = (p.goals || []).map(function (g) { return g.id; }), picked = st.picked || had.filter(function (id) { return opts2.some(function (o) { return o.id === id; }); });
+      /* F8: the 3 suggested goals start ticked (or the goals already picked, on a retake); the rest sit behind Show more */
+      var opts2 = goalOptions(st.ans), had = (p.goals || []).map(function (g) { return g.id; }).filter(function (id) { return opts2.some(function (o) { return o.id === id; }); });
+      var picked = st.picked || (had.length ? had : opts2.slice(0, 3).map(function (o) { return o.id; }));
+      var goalRow = function (o) { var on = picked.indexOf(o.id) >= 0; return h`<label class="fw-goal"><input type="checkbox" name="g_${o.id}" value="1" ${on ? 'checked' : ''} data-change="fwGoalPick"><span class="fw-gbox" aria-hidden="true">${ic('check', 16)}</span><span class="fw-gt"><b>${o.goal}</b><small>${skillOf(o.skill).name}</small></span></label>`; };
+      var top = opts2.filter(function (o, k) { return k < 3 || picked.indexOf(o.id) >= 0; }), more = opts2.filter(function (o) { return top.indexOf(o) < 0; });
       return h`<form class="fw-scr" data-submit="fwGoals" novalidate>
         <div class="fw-qtop">${st.goalsOnly ? '' : back('cres')}${st.retake ? closeBtn() : ''}</div>
         <h1 id="fw-h" tabindex="-1">Pick up to 3 goals</h1>
-        <p class="fw-lead">${st.goalsOnly ? 'From your check on ' + U.fmtFull(lastCheck(p).date) + '. ' : ''}These are the ones you said Not yet or With help. Each goal has 3 small steps. You can change them any time in Levels.</p>
-        <div class="fw-goals">${opts2.map(function (o, k) { var on = picked.indexOf(o.id) >= 0; return h`<label class="fw-goal"><input type="checkbox" name="g_${o.id}" value="1" ${on ? 'checked' : ''} data-change="fwGoalPick"><span class="fw-gbox" aria-hidden="true">${ic('check', 16)}</span><span class="fw-gt"><b>${o.goal}</b><small>${skillOf(o.skill).name} · You said ${F.CHECK_WORD[st.ans[o.id]].toLowerCase()}</small></span>${k < 3 ? h`<span class="fw-sugg">Suggested</span>` : ''}</label>`; })}</div>
+        <p class="fw-lead">Each goal has 3 small steps. Change them any time in Levels.</p>
+        <div class="fw-goals">${top.map(goalRow)}</div>
+        ${more.length ? h`<details class="fw-more"><summary>Show more</summary><div class="fw-goals">${more.map(goalRow)}</div></details>` : ''}
         <p class="fw-note" id="fw-gcount" aria-live="polite">${picked.length} of 3 picked</p>
         <div class="fw-acts"><button type="submit" class="ios-btn">Save my goals</button><button type="button" class="ios-btn sec" data-action="${st.goalsOnly ? 'fwCancel' : 'fwCheckSave'}">Not now</button></div></form>`;
     }
@@ -230,10 +237,7 @@
         ${style === 'plant' ? plantArt(p.level, 150) : h`<div class="fw-art" aria-hidden="true">${U.mark(80)}</div>`}
         <h1 id="fw-h" tabindex="-1">You're set, ${nick(p)}.</h1>
         <p class="fw-lead">${style === 'plant' ? 'Your plant starts here. It grows each time you practise a skill, read a guide or do a care task yourself.' : 'Your next step is waiting on Home.'}</p>
-        <ul class="fw-points">
-          ${point('visit', 2, 'Reminders go straight into your phone\'s calendar when you add a visit or a care task. Folio does not need notifications.')}
-          ${standalone() ? '' : point('plus', 3, N.ios ? 'Add Folio to your home screen: tap Share, then Add to Home Screen. On iOS 26, Share is in the ··· menu.' : 'Add Folio to your home screen from your browser menu, so it opens like an app.')}
-        </ul>
+        ${standalone() ? '' : h`<ul class="fw-points">${point('plus', 3, N.ios ? 'Add Folio to your home screen: tap Share, then Add to Home Screen. On iOS 26, Share is in the ··· menu.' : 'Add Folio to your home screen from your browser menu, so it opens like an app.')}</ul>`}
         <div class="fw-acts"><button type="button" class="ios-btn" data-action="fwTeenDone">Go to my Folio</button></div></div>`;
     }
 
@@ -254,9 +258,9 @@
   F.actions.fwFind = function (d) {
     var raw0 = String(d.id || '').trim();
     st.typed = raw0;
-    if (!raw0) { st.err = 'Type the 8 numbers on the card, or the code on the tag, like FO-1004.'; haptic('error'); render('field'); return; }
+    if (!raw0) { st.err = 'Type the code on your card.'; haptic('error'); render('field'); return; }
     var p = sel.byAnyId ? sel.byAnyId(raw0) : sel.byFolioId(raw0);
-    if (!p) { st.err = 'We could not find that ID. Check the code on your card and try again.'; haptic('error'); render('field'); return; }
+    if (!p) { st.err = 'We could not find that code. Check your card and try again.'; haptic('error'); render('field'); return; }
     haptic('success'); go('confirm', { pid: p.id });
   };
   /* Scan your card: the camera reads the QR code on the card, then the same "Is this you?" step as typing the ID */
@@ -266,7 +270,7 @@
     haptic('light');
     F.scan.open({ onResult: function (p) {
       if (!st || st.step !== from) return;
-      st.typed = p.cardId ? sel.cardId(p) : sel.fid(p.folioId);
+      st.typed = idOf(p);
       go('confirm', { pid: p.id });
     } });
   };
@@ -294,7 +298,7 @@
     if (any) A.saveCheck(p.id, JSON.parse(JSON.stringify(st.ans)));
     if (goalIds) A.setGoals(p.id, goalIds);
     haptic('success');
-    if (st.retake) { var msg = goalIds ? (goalIds.length ? (any ? 'Check saved. ' : '') + 'Your goals are on Home.' : (any ? 'Check saved. ' : '') + 'No goals picked.') : any ? 'Check saved. Your care team sees it next visit.' : 'Nothing saved'; unmount(); if (F.rerender) F.rerender(true); U.toast(msg); }
+    if (st.retake) { var msg = goalIds ? (goalIds.length ? (any ? 'Check saved. ' : '') + 'Your goals are on Home.' : (any ? 'Check saved. ' : '') + 'No goals picked.') : any ? 'Check saved.' : 'Nothing saved'; unmount(); if (F.rerender) F.rerender(true); U.toast(msg); }
     else go('done');
   }
   F.actions.fwCheckSave = function () { finishCheck(null); };

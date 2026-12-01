@@ -4,11 +4,23 @@
   var h = F.UI.h, ic = F.UI.ic, S = F.Store, sel = S.sel, U = F.UI, A = S.act;
   var app = document.getElementById('app'), params = new URLSearchParams(location.search);
   var token = params.get('t'), demo = params.get('demo') === '1', via = params.get('via') === 'qr' ? 'Card tap (QR)' : params.get('via') === 'id' ? 'Typed Folio ID' : 'Card tap (NFC)';
-  var pid = null, deadline = 0, ended = false, timer = null, warned = false, openedAt = new Date(), viewer = '';
+  var pid = null, deadline = 0, ended = false, timer = null, warned = false, openedAt = new Date(), viewer = '', stoppedBy = '';
 
-  function minutes() { return (S.get().program.timeout || 10); }
-  /* v3: the viewer can name themselves before the request goes out, so the teen sees exactly who is asking and who looked */
-  function whoLabel() { return viewer ? viewer + (demo ? ' (demo)' : '') : demo ? 'Demo entry (team)' : 'Adult clinic (ER or clinic tap)'; }
+  function minutes() { return (S.get().program.timeout || 15); }
+  /* Dec 1 review G6: one ID everywhere (the card code printed on the card, else the 8-digit Folio ID) */
+  function dispId(p) { return F.displayId ? F.displayId(p) : (sel.cardId && sel.cardId(p)) || sel.fid(p.folioId); }
+  /* G7: no year on dates in the current year. Works on ISO dates and on stored text like "Oct 2026". */
+  var YEAR = String(new Date().getFullYear());
+  function fmtD(iso) { return !iso ? '' : String(iso).slice(0, 4) === YEAR ? U.fmt(iso) : U.fmtFull(iso); }
+  function monthD(iso) { return String(iso).slice(0, 4) === YEAR ? U.fmt(iso).split(' ')[0] : U.monthYear(iso); }
+  function yr(s) { return String(s || '').replace(new RegExp('\\s*,?\\s*' + YEAR + '$'), ''); }
+  /* J3: pull a phone number out of free text, loosely (at least 7 digits) */
+  function phoneIn(s) { var m = String(s || '').match(/\+?\(?\d[\d\s().-]{5,}\d/); return m && m[0].replace(/\D/g, '').length >= 7 ? m[0].trim() : ''; }
+  function tel(s) { return 'tel:' + String(s).replace(/[^\d+]/g, ''); }
+  function trustChip(c) { return c && c.trusted ? h`<span class="pill pill-blue tr-chip">${ic('shield', 14)}Trusted adult</span>` : ''; }
+  /* The viewer names themselves before the request goes out (required), so the teen sees exactly who is asking and who looked.
+     The fallback only labels access log lines for someone who chose Not now without a name. */
+  function whoLabel() { return viewer ? viewer + (demo ? ' (demo)' : '') : demo ? 'Demo entry (team)' : 'Adult clinic, no name given'; }
   function startSession(p, how) {
     pid = p.id; ended = false; deadline = Date.now() + minutes() * 60000;
     var k = 'folio.logged.' + p.id + '.' + how;
@@ -19,7 +31,7 @@
   }
   function tick() {
     var left = Math.max(0, deadline - Date.now()), el = document.getElementById('sess-left');
-    if (!left) { ended = true; clearInterval(timer); render(); return; }
+    if (!left) { ended = true; clearInterval(timer); endShare('ended'); render(); return; }
     if (el) el.textContent = Math.floor(left / 60000) + ':' + ('0' + Math.floor(left / 1000) % 60).slice(-2);
     var ring = document.getElementById('sess-ring'), frac = left / (minutes() * 60000), warn = left < 60000;
     if (ring) ring.style.setProperty('--p', frac.toFixed(4));
@@ -38,7 +50,13 @@
     window.scrollTo(0, y); var sv = document.getElementById('note-ok'); if (sv) { sv.hidden = false; sv.focus(); }
     U.toast('Note added. The patient sees it in their app.');
   };
-  F.actions.extend = function () { deadline = Date.now() + minutes() * 60000; warned = false; tick(); U.toast('Session extended by ' + minutes() + ' minutes'); };
+  F.actions.extend = function () { deadline = Date.now() + minutes() * 60000; warned = false; tick(); shareUntil(); U.toast('Session extended by ' + minutes() + ' minutes'); };
+  /* A4: the open session is mirrored on the request (until), so the teen's app can say how long it lasts and stop it.
+     openReq is the id of the approved request behind this session. */
+  var openReq = null;
+  function ourShare() { var p = pid && sel.patient(pid), r = p && p.accessRequest; return r && openReq && r.id === openReq && r.status === 'approved' ? r : null; }
+  function shareUntil() { var r = ourShare(); if (r) A.updatePatient(pid, { accessRequest: Object.assign({}, r, { until: new Date(deadline).toISOString() }) }); }
+  function endShare(status) { var r = ourShare(); if (r) A.updatePatient(pid, { accessRequest: Object.assign({}, r, { status: status, endedAt: new Date().toISOString() }) }); }
 
   function clock() { var left = Math.max(0, deadline - Date.now()); return Math.floor(left / 60000) + ':' + ('0' + Math.floor(left / 1000) % 60).slice(-2); }
   var ART = {
@@ -80,49 +98,59 @@
     return h`${bar(null)}<main id="main" class="center msg"><div class="art">${U.raw(ART[art || "invalid"])}</div><h1 style="font-size:2rem;margin-bottom:.75rem">${title}</h1><p class="muted" style="margin-inline:auto">${body}</p>${extra || ''}</main>`;
   }
 
-  /* C2: medications and supplies, kept by the patient and confirmed by the paediatric team */
-  function medsSection(p) {
-    var meds = p.meds || [], stale = sel.medsStale(p), c = p.medsConfirmed;
-    if (!meds.length) return '';
-    var group = function (kind, title) { var l = meds.filter(function (m) { return (m.kind || 'medication') === kind; }); return l.length ? h`<div><div class="eyebrow">${title}</div>${l.map(function (m) { return h`<div class="it2"><b>${m.name}</b>${m.detail ? h`<span>${m.detail}</span>` : ''}</div>`; })}</div>` : ''; };
-    return h`<section class="sheetc meds" style="--d:1" aria-labelledby="meds-h"><h2 id="meds-h">Medications, supplies and allergies</h2>
-      <p class="small ${stale ? 'stale' : 'muted'}">${stale ? h`${ic('info', 16)} <b>May be out of date.</b> ${c ? 'Last confirmed ' + U.fmtFull(c.date) + ' by ' + c.by + '.' : 'Not yet confirmed by the care team.'} Check with ${p.first}.` : 'Last confirmed ' + U.fmtFull(c.date) + ' by ' + c.by + '.'}</p>
-      <div class="sk2" style="margin-top:.6rem">${group('medication', 'Medications')}${group('supply', 'Supplies')}</div>
-      <div style="margin-top:.6rem"><div class="eyebrow">Allergies</div><div class="it2"><b>${(p.allergies || []).length ? p.allergies.map(function (a) { return a.name + (a.reaction ? ' (' + a.reaction.toLowerCase() + ')' : ''); }).join(', ') : p.noAllergies ? 'No known allergies' : 'Not recorded'}</b></div></div></section>`;
-  }
-
   /* v3 At a glance: what an ER or new clinic needs in the first minute (Callahan 2023, PS-CA, P1, P3, C2).
-     Every item says who it came from and when, because clinicians judge patient-held notes on that (West 2017). */
-  function glance(p) {
-    var meds = p.meds || [], c = p.medsConfirmed, ok = c && !sel.medsStale(p);
-    var src = ok ? 'Confirmed by ' + c.by + ', ' + U.fmtFull(c.date) : 'From ' + p.first + ', not yet confirmed by the care team';
+     Every item says who it came from and when, because clinicians judge patient-held notes on that (West 2017).
+     Dec 1 review: the same facts feed the emergency band on the request screen (Q1), and the full medication
+     and supply list opens in place here (V4), so there is no separate medications section. */
+  function facts(p) {
+    var meds = p.meds || [], c = p.medsConfirmed, stale = sel.medsStale(p);
+    var src = c && !stale ? 'Confirmed by ' + c.by + ', ' + fmtD(c.date) : c ? 'May be out of date. Last confirmed by ' + c.by + ', ' + fmtD(c.date) : 'From ' + p.first + ', not yet confirmed by the care team';
     var insulin = meds.filter(function (m) { return (m.kind || 'medication') === 'medication'; }).map(function (m, i) { return i ? m.name.charAt(0).toLowerCase() + m.name.slice(1) : m.name; });
-    var devices = meds.filter(function (m) { return m.kind === 'supply'; }).map(function (m) { return m.name; });
     var al = p.allergies || [], alTxt = al.length ? al.map(function (a) { return a.name + (a.reaction ? ' (' + a.reaction.toLowerCase() + ')' : ''); }).join(', ') : p.noAllergies ? 'No known allergies' : 'Not recorded. Ask ' + p.first + '.';
-    var ec = p.contacts.filter(function (x) { return x.visible && x.phone; })[0];
-    var ho = sel.notesFor(p, 'adult').filter(function (n) { return n.kind === 'Handoff note' && n.fields; })[0];
+    var ec = (p.contacts || []).filter(function (x) { return x.visible && x.phone; })[0];
+    return { meds: meds, src: src, stale: stale, insulin: insulin, al: al, alTxt: alTxt, ec: ec };
+  }
+  function item(label, value, from, cls, extra, id) { return h`<div class="gl-i ${cls || ''}"${id ? h` id="${id}" tabindex="-1"` : ''}><dt>${cls === 'gl-alert' ? ic('alert', 14) : cls === 'gl-flag' ? ic('info', 14) : cls === 'gl-ec' ? ic('phone', 14) : ''}${label}</dt><dd><span class="gl-v">${value}</span>${extra || ''}<span class="gl-src">${from}</span></dd></div>`; }
+  /* The three tiles an emergency needs: allergies, condition and insulin, who to call */
+  function emergencyItems(p, x) {
+    var ec = x.ec;
+    return [
+      item('Allergies', x.alTxt, x.al.length || p.noAllergies ? x.src : 'Not on file', x.al.length ? 'gl-alert' : ''),
+      item('Condition and insulin', p.condition + (x.insulin.length ? '. ' + x.insulin.join(', ') : ''), x.meds.length ? x.src : 'Not on file'),
+      ec ? item('Emergency contact', h`${ec.name}, ${ec.rel.split(',')[0].toLowerCase()} ${trustChip(ec)}`, 'From ' + p.first, 'gl-ec', h`<a class="btn btn-sm btn-primary key gl-call" href="${tel(ec.phone)}">${ic('phone', 16)} Call ${ec.phone}</a>`)
+        : item('Emergency contact', p.first + ' has not shared a family contact.', 'From ' + p.first, 'gl-ec')
+    ];
+  }
+  /* Q1: shown on the request screen before approval. Only these facts; everything else waits for the patient. */
+  function emergencyBand(p) {
+    return h`<section class="sheetc glance em-band" aria-labelledby="em-h"><div class="gl-top"><h2 id="em-h">For emergencies</h2><span class="em-note">Shown without approval</span></div>
+      <dl class="gl">${emergencyItems(p, facts(p))}</dl></section>`;
+  }
+  function glance(p) {
+    var x = facts(p), meds = x.meds;
+    var devices = meds.filter(function (m) { return m.kind === 'supply'; }).map(function (m) { return m.name; });
+    var ho = sel.notesFor(p, 'adult').filter(function (n) { return n.kind === 'Handoff note' && n.fields; })[0], hf = (ho && ho.fields) || {};
     var fd = p.careTeam.filter(function (t) { return /family doctor/i.test(t.role) && t.name && t.name !== 'Not added yet'; })[0];
-    var item = function (label, value, from, cls, extra) { return h`<div class="gl-i ${cls || ''}"><dt>${cls === 'gl-alert' ? ic('alert', 14) : cls === 'gl-flag' ? ic('info', 14) : cls === 'gl-ec' ? ic('phone', 14) : ''}${label}</dt><dd><span class="gl-v">${value}</span>${extra || ''}<span class="gl-src">${from}</span></dd></div>`; };
-    var s3 = p.summary3;
-    return h`<section class="sheetc glance" style="--d:1" aria-labelledby="gl-h"><div class="gl-top"><h2 id="gl-h">At a glance</h2><span class="gl-first">Read this first</span></div>
-      ${s3 ? h`<div class="gl-words voice-patient"><div class="by">In ${p.first}'s words<span>From ${p.first}, ${U.fmtFull(s3.date)}</span></div><p>${[s3.s1, s3.s2, s3.s3].filter(Boolean).join(' ')}</p></div>` : ''}
+    var s3 = p.summary3, em = emergencyItems(p, x);
+    /* J2, J3: the first adult appointment and who to call between clinics, from the newest shared handoff note */
+    var bridgePhone = phoneIn(hf.bridge);
+    var adultExtra = h`${hf.firstAdult ? h`<span class="gl-line"><b>First adult appointment:</b> ${hf.firstAdult}</span>` : ''}${hf.bridge ? h`<span class="gl-line"><b>Between clinics, call</b> ${hf.bridge}</span>${bridgePhone ? h`<a class="btn btn-sm key gl-call" href="${tel(bridgePhone)}" aria-label="Call ${bridgePhone}">${ic('phone', 16)} Call</a>` : ''}` : ''}`;
+    var group = function (kind, title) { var l = meds.filter(function (m) { return (m.kind || 'medication') === kind; }); return l.length ? h`<div><div class="eyebrow">${title}</div>${l.map(function (m) { return h`<div class="it2"><b>${m.name}</b>${m.detail ? h`<span>${m.detail}</span>` : ''}</div>`; })}</div>` : ''; };
+    return h`<section class="sheetc glance" style="--d:1" aria-labelledby="gl-h"><div class="gl-top"><h2 id="gl-h">At a glance</h2></div>
+      ${s3 ? h`<div class="gl-words voice-patient"><div class="by">In ${p.first}'s words<span>From ${p.first}, ${fmtD(s3.date)}</span></div><p>${[s3.s1, s3.s2, s3.s3].filter(Boolean).join(' ')}</p></div>` : ''}
       <dl class="gl">
-        ${item('Allergies', alTxt, al.length || p.noAllergies ? src : 'Not on file', al.length ? 'gl-alert' : '')}
-        ${item('Condition and insulin', p.condition + (insulin.length ? '. ' + insulin.join(', ') : ''), meds.length ? src : 'Not on file')}
-        ${devices.length ? item('Devices', devices.map(function (d, i) { return i ? d.charAt(0).toLowerCase() + d.slice(1) : d; }).join(', '), src) : ''}
-        ${ec ? item('Emergency contact', ec.name + ', ' + ec.rel.split(',')[0].toLowerCase(), 'From ' + p.first, 'gl-ec', h`<a class="btn btn-sm btn-primary key gl-call" href="tel:${ec.phone.replace(/[^\d+]/g, '')}">${ic('phone', 16)} Call ${ec.phone}</a>`) : item('Emergency contact', p.first + ' has not shared a family contact.', 'From ' + p.first, 'gl-ec')}
+        ${em[0]}${em[1]}
+        ${devices.length ? item('Devices', devices.map(function (d, i) { return i ? d.charAt(0).toLowerCase() + d.slice(1) : d; }).join(', '), x.src) : ''}
+        ${em[2]}
         ${p.decisionSupport ? item('Big decisions', 'With help from ' + p.decisionSupport.name + (p.decisionSupport.rel ? ', ' + p.decisionSupport.rel.toLowerCase() : ''), 'Paediatric team') : ''}
-        ${item('Adult care', (ho && ho.fields.referrals ? ho.fields.referrals + ' ' : '') + (fd ? 'Family doctor: ' + fd.name + '.' : ho && /family doctor/i.test(ho.fields.referrals || '') ? '' : 'No adult family doctor yet.'), ho ? 'Handoff note, ' + ho.author + ', ' + U.fmtFull(ho.date) : 'Care team list', fd ? '' : 'gl-flag')}
-      </dl></section>`;
+        ${item('Adult care', (hf.referrals ? hf.referrals + ' ' : '') + (fd ? 'Family doctor: ' + fd.name + '.' : /family doctor/i.test(hf.referrals || '') ? '' : 'No adult family doctor yet.'), ho ? 'Handoff note, ' + ho.author + ', ' + fmtD(ho.date) : 'Care team list', fd ? '' : 'gl-flag', adultExtra, 'gl-adult')}
+      </dl>
+      ${meds.length ? h`<details class="gl-more" data-k="meds"><summary>See full list (${meds.length})</summary><div class="sk2">${group('medication', 'Medications')}${group('supply', 'Supplies')}</div></details>` : ''}</section>`;
   }
-  /* A3: one plain line per status */
-  function legend() {
-    return h`<dl class="legend small" aria-label="What the labels mean">${['own', 'help', 'learning'].map(function (k) { return h`<div><dt>${U.skillPill(k)}</dt><dd>${F.SKILL_STATUS_HELP[k]}</dd></div>`; })}</dl>`;
-  }
-  /* C3: structured handoff note */
-  function handoff(f) {
+  /* C3: structured handoff note. V6: when the referrals line is the one already in the Adult care tile, point there instead. */
+  function handoff(f, inTile) {
     var rows = [['meds', 'Medications and repeats'], ['referrals', 'Referrals and who takes over'], ['upcoming', 'Upcoming and due'], ['managed', 'How diabetes has been managed'], ['watch', 'What to watch']].filter(function (r) { return f[r[0]]; });
-    return rows.length ? h`<dl class="handoff">${rows.map(function (r) { return h`<div><dt>${r[1]}</dt><dd>${f[r[0]]}</dd></div>`; })}</dl>` : '';
+    return rows.length ? h`<dl class="handoff">${rows.map(function (r) { return h`<div><dt>${r[1]}</dt><dd>${r[0] === 'referrals' && inTile ? h`<a href="#gl-adult">See Adult care above</a>` : f[r[0]]}</dd></div>`; })}</dl>` : '';
   }
   /* A5 + Dec 1 review: the consent screen, then the patient approves in their own app before anything opens.
      Order: tap, name and clinic + Send request, waiting, approved (profile opens and the visit is logged) or declined.
@@ -141,81 +169,98 @@
     if (req && r && r.id === req.id && r.status === 'pending') A.updatePatient(pidX, { accessRequest: Object.assign({}, r, { status: status, decidedAt: new Date().toISOString() }) });
   }
 
-  function consentPage(p, how) {
-    var st = S.get();
+  /* Dec 1 review V1, V2, Q1: heading, one line, the required name and clinic, Send request or Not now.
+     The emergency band sits under the form and is the only part shown before approval (G3). */
+  var EM = ', emergency info shown'; /* added to access log lines for requests that never opened the full profile */
+  function consentPage(p) {
+    var val = viewer || (demo ? 'Demo clinician, Folio team' : '');
     return h`${bar(null)}<main id="main" class="center msg consent"><div class="art">${U.avatar(p, 88)}</div>
-      <h1 style="font-size:2rem;margin-bottom:.5rem">Ask ${p.first} to open their Folio profile</h1>
-      <p class="muted" style="margin-inline:auto">${sel.full(p)} approves each visit in their Folio app. Nothing is shown until they say yes.</p>
-      <p class="small what" style="margin-inline:auto">Folio is a transition program from ${st.clinic.org}. It links to health records and stores none. Each part says who wrote it and when.</p>
-      <form class="sheetc" style="text-align:left;max-width:34rem;margin:1.2rem auto" data-submit="sendRequest"><div class="eyebrow">Once ${p.first} approves, you will see</div>
-        <ul class="seelist"><li>Allergies, medications and who to call, at a glance</li><li>How to work with ${p.first}, and where they may need support today</li><li>Family and care team contacts ${p.first} chose to share</li><li>What ${p.first} can and cannot do on their own</li><li>Records and resources ${p.first} linked</li><li>Notes from the paediatric team</li></ul>
-        <label for="vw" style="margin-top:1rem">Your name and clinic <span class="muted">(optional)</span></label>
-        <input id="vw" name="who" type="text" autocomplete="name" maxlength="80" value="${viewer}" placeholder="Dr. Rivera, Westside Clinic" aria-describedby="vw-h">
-        <p class="small muted" id="vw-h" style="margin:.35rem 0 0">${p.first} sees this name in the request, so they know who is asking. Every visit is logged and the profile closes after ${minutes()} minutes.</p>
-        <p class="row" style="justify-content:center;gap:.75rem;margin:1.1rem 0 0"><button class="btn btn-primary">Send request</button><button type="button" class="btn" data-action="consentDecline">Not now</button></p></form></main>`;
+      <h1 style="font-size:2rem;margin-bottom:.5rem">Ask to see ${p.first}'s Folio profile</h1>
+      <p class="muted" style="margin-inline:auto">${p.first} approves this in their Folio app.</p>
+      <form class="sheetc" style="text-align:left;max-width:34rem;margin:1.2rem auto" data-submit="sendRequest" novalidate>
+        <label for="vw">Your name and clinic</label>
+        <input id="vw" name="who" type="text" autocomplete="name" maxlength="80" value="${val}" placeholder="Dr. Rivera, Westside Clinic" aria-required="true" aria-describedby="vw-err">
+        <p class="iderr" id="vw-err" role="alert" aria-live="polite"></p>
+        <p class="row" style="justify-content:center;gap:.75rem;margin:.6rem 0 0"><button class="btn btn-primary">Send request</button><button type="button" class="btn" data-action="consentDecline">Not now</button></p></form>
+      ${emergencyBand(p)}</main>`;
   }
   function waitingPage(p) {
     return h`${bar(null)}<main id="main" class="center msg waiting"><div class="art">${U.avatar(p, 88)}</div>
       <div class="wait-dots" aria-hidden="true"><i></i><i></i><i></i></div>
       <h1 id="wait-h" tabindex="-1" style="font-size:2rem;margin-bottom:.5rem">Waiting for ${p.first} to approve</h1>
-      <p class="muted" style="margin-inline:auto">We sent a request to ${p.first}'s Folio app. The profile opens once they approve.</p>
-      <p class="small what" style="margin-inline:auto">Asking as <b>${req.who}</b>. The request ends after ${REQ_MS / 60000} minutes if there is no reply.</p>
+      <p class="muted" style="margin-inline:auto">Sent to ${p.first}'s Folio app from <b>${req.who}</b>. It ends after ${REQ_MS / 60000} minutes with no reply.</p>
       <p class="row" style="justify-content:center;gap:.75rem;margin:1.1rem 0 0"><button type="button" class="btn" data-action="cancelRequest">Cancel</button></p>
       ${demo ? h`<div class="demo-approve" role="group" aria-labelledby="demo-ap-h"><div class="eyebrow red" id="demo-ap-h">Demo only</div><p class="small" style="margin:.25rem 0 .75rem">No second phone? Answer as ${p.first} on this device.</p>
-        <p class="row" style="justify-content:center;gap:.75rem;margin:0"><button type="button" class="btn btn-primary" data-action="demoApprove">Approve as ${p.first} (demo)</button><button type="button" class="btn" data-action="demoDecline">Decline as ${p.first} (demo)</button></p></div>` : ''}</main>`;
+        <p class="row" style="justify-content:center;gap:.75rem;margin:0"><button type="button" class="btn btn-primary" data-action="demoApprove">Approve as ${p.first} (demo)</button><button type="button" class="btn" data-action="demoDecline">Decline as ${p.first} (demo)</button></p></div>` : ''}
+      ${emergencyBand(p)}</main>`;
   }
   function showWaiting(p) {
     app.innerHTML = waitingPage(p).s;
     var t = document.getElementById('wait-h'); if (t) t.focus();
   }
   function sendReq() {
-    if (!pending) return;
+    if (!pending || !viewer) return;
     var p = pending.p;
-    req = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), who: whoLabel(), named: !!viewer, how: pending.how, at: new Date().toISOString(), status: 'pending' };
+    req = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), who: whoLabel(), named: true, how: pending.how, at: new Date().toISOString(), status: 'pending' };
     phase = 'waiting';
     A.updatePatient(p.id, { accessRequest: Object.assign({}, req) });
     remember();
     clearTimeout(reqTimer); reqTimer = setTimeout(expire, REQ_MS);
     showWaiting(p);
   }
-  F.actions.sendRequest = function (d) { if (!pending) return; viewer = String((d && d.who) || '').trim().slice(0, 80); sendReq(); };
+  /* V2: the name and clinic is required, with an inline error that says what to do */
+  F.actions.sendRequest = function (d, form) {
+    if (!pending) return;
+    var v = String((d && d.who) || '').trim().slice(0, 80), inp = document.getElementById('vw'), err = document.getElementById('vw-err');
+    if (!v) { if (err) err.textContent = 'Add your name and clinic so ' + pending.p.first + ' knows who is asking.'; if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); } return; }
+    viewer = v; sendReq();
+  };
   F.actions.resendRequest = function () { sendReq(); };
 
-  /* The patient said yes: start the session (this is when the visit is logged) and open the profile */
+  /* The patient said yes: start the session (this is when the visit is logged) and open the profile.
+     The session length follows the time the patient was told (until), and is written back if the patient's app did not set it. */
   function approved(p) {
     phase = ''; clearTimeout(reqTimer); var x = pending; pending = null; forget(p.id);
-    openedAt = new Date(); startSession(p, x.how); render();
+    var r = p.accessRequest, until = r && r.until ? Date.parse(r.until) : 0;
+    openedAt = new Date(); openReq = r && r.id; startSession(p, x.how);
+    if (until > Date.now()) deadline = until; else setTimeout(shareUntil, 0);
+    render();
     var m = document.getElementById('main'); if (m) { m.setAttribute('tabindex', '-1'); m.focus(); }
     U.toast(p.first + ' approved. The profile is open.');
   }
   function declined(p) {
     phase = 'done'; clearTimeout(reqTimer); pending = null; forget(p.id);
-    app.innerHTML = msgPage(p.first + ' declined', 'Ask them in person. Nothing from their profile was shown.', backDemo(), 'invalid').s;
+    app.innerHTML = msgPage(p.first + ' declined', 'Ask ' + p.first + ' in person.', backDemo(), 'invalid').s;
     var t = app.querySelector('h1'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
   }
   function expire() {
     if (phase !== 'waiting' || !pending) return;
     var p = pending.p; setStatus(p.id, 'expired'); phase = 'expired'; forget(p.id);
-    A.log(p.id, req.who, pending.how + ', no reply');
-    app.innerHTML = msgPage('No reply from ' + p.first, 'The request ended after ' + (REQ_MS / 60000) + ' minutes and nothing was shown. Check that ' + p.first + ' has their phone, then send it again.',
+    A.log(p.id, req.who, pending.how + ', no reply' + EM);
+    app.innerHTML = msgPage('No reply from ' + p.first, 'The request ended after ' + (REQ_MS / 60000) + ' minutes. Check that ' + p.first + ' has a phone with Folio, then send it again.',
       h`<p class="row" style="justify-content:center;gap:.75rem"><button type="button" class="btn btn-primary" data-action="resendRequest">Send again</button><button type="button" class="btn" data-action="endRequest">Cancel</button></p>`, 'ended').s;
     var b = app.querySelector('[data-action="resendRequest"]'); if (b) b.focus();
   }
   F.actions.cancelRequest = function () {
     if (!pending) return; var p = pending.p;
     clearTimeout(reqTimer); phase = 'done'; setStatus(p.id, 'cancelled'); forget(p.id);
-    A.log(p.id, req.who, pending.how + ', not opened'); pending = null;
-    app.innerHTML = msgPage('Request cancelled', 'Nothing was shown. Tap or scan the card again if you need it.', backDemo(), 'ended').s;
+    A.log(p.id, req.who, pending.how + ', not opened' + EM); pending = null;
+    app.innerHTML = msgPage('Request cancelled', 'Tap or scan the card again if you need it.', backDemo(), 'ended').s;
   };
-  F.actions.endRequest = function () { pending = null; phase = 'done'; app.innerHTML = msgPage('Profile not opened', 'Nothing was shown. Tap or scan the card again if you need it.', backDemo(), 'ended').s; };
+  F.actions.endRequest = function () { pending = null; phase = 'done'; app.innerHTML = msgPage('Profile not opened', 'Tap or scan the card again if you need it.', backDemo(), 'ended').s; };
   /* Demo mode on one device: the presenter answers as the patient. Same record change as the app, so the flow is real. */
   F.actions.demoApprove = function () { if (demo && pending && phase === 'waiting') setStatus(pending.p.id, 'approved'); };
   F.actions.demoDecline = function () {
     if (!demo || !pending || phase !== 'waiting') return; var p = pending.p, w = req.who, how = pending.how;
-    setStatus(p.id, 'denied'); A.log(p.id, w, how + ', declined by ' + p.first);
+    setStatus(p.id, 'denied'); A.log(p.id, w, how + ', declined by ' + p.first + EM);
   };
   /* Move on when the request changes, whichever device or tab answered */
   S.sub(function () {
+    /* A4: the patient chose Stop sharing now in their app. End the session at once, even mid-typing. */
+    if (pid && !ended && openReq) {
+      var po = sel.patient(pid), ro = po && po.accessRequest;
+      if (ro && ro.id === openReq && ro.status === 'stopped') { ended = true; stoppedBy = po.first; clearInterval(timer); render(); return; }
+    }
     if (phase !== 'waiting' || !pending || !req) return;
     var p = sel.patient(pending.p.id), r = p && p.accessRequest;
     if (!p || (!demo && p.card.status !== 'active')) {
@@ -230,41 +275,40 @@
   F.actions.consentDecline = function () {
     if (!pending) return; var x = pending; pending = null;
     var nm = document.getElementById('vw'); viewer = nm && nm.value.trim() ? nm.value.trim().slice(0, 80) : '';
-    A.log(x.p.id, whoLabel(), x.how + ', not opened');
-    app.innerHTML = msgPage('Profile not opened', 'Nothing was shown. Tap or scan the card again if you need it.', backDemo(), 'ended').s;
+    A.log(x.p.id, whoLabel(), x.how + ', not opened' + EM);
+    app.innerHTML = msgPage('Profile not opened', 'Tap or scan the card again if you need it.', backDemo(), 'ended').s;
   };
-  /* Priority order: at a glance, how to work with them, support today, the paediatric handoff, the full medication list.
-     Below the fold: what they can do on their own, contacts, records, and adding a note. */
+  /* Priority order (from user testing, unchanged): at a glance, how to work with them, the paediatric notes.
+     Then what they can do on their own, still building, contacts, records, and adding a note.
+     Dec 1 review: each thing is said once where it already sat (V3 to V8, G1, G4). */
   function view(p, how) {
     var notes = sel.notesFor(p, 'adult'), vis = p.contacts.filter(function (c) { return c.visible; });
     /* Level system v2: own skills grouped by area, newest first; still building = skills up to the current level not yet own. No level numbers. */
     var own = sel.ownSkills(p), still = sel.stillBuilding(p), earned = p.earned || {};
-    var L = sel.level(p.level);
-    var contact = function (c, role) { return h`<div class="who"><span class="rl">${role}</span><div><b>${c.name}</b></div>${c.phone ? h`<div class="muted">${c.phone}</div><div class="acts"><a class="btn btn-sm btn-primary key" href="tel:${c.phone.replace(/[^\d+]/g, '')}">${ic('phone', 16)} Call</a><a class="btn btn-sm key" href="sms:${c.phone.replace(/[^\d+]/g, '')}">${ic('message', 16)} Message</a></div>` : h`<div class="muted">No phone on file</div>`}</div>`; };
+    var ho = notes.filter(function (n) { return n.kind === 'Handoff note' && n.fields; })[0];
+    /* V3: support notes join How to work as one entry. Big decisions already sit in At a glance, so they are left out. */
+    var sup = (p.supportThisVisit || []).filter(function (x) { return x.text && !/decision/i.test(x.label || ''); });
+    var work = p.howToWork.slice();
+    if (sup.length) work.push({ by: sup[0].by || 'Paediatric team', date: sup[0].date || '', text: sup.map(function (x) { return x.text; }).join(' ') });
+    var contact = function (c, role, chip) { return h`<div class="who"><span class="rl">${role}</span><div><b>${c.name}</b> ${chip || ''}</div>${c.phone ? h`<div class="muted">${c.phone}</div><div class="acts"><a class="btn btn-sm btn-primary key" href="${tel(c.phone)}">${ic('phone', 16)} Call</a><a class="btn btn-sm key" href="sms:${c.phone.replace(/[^\d+]/g, '')}">${ic('message', 16)} Message</a></div>` : h`<div class="muted">No phone on file</div>`}</div>`; };
     return h`${bar(p, how)}<main id="main" class="wrap">
-      <section class="sheetc" style="--d:0"><div class="pt-head"><div class="pt-av">${U.avatar(p, 104)}</div><div class="grow"><h1>${sel.full(p)}</h1><div class="facts"><span>Age ${p.age}</span><span aria-hidden="true">·</span><span>Folio ID ${sel.fid(p.folioId)}</span></div><div>${U.pill(p.condition, 'blue')}</div></div></div>
-        ${p.levelSignoff ? h`<p class="small muted" style="margin:1rem 0 0">Skills last signed off by ${p.levelSignoff.by}, ${U.monthYear(p.levelSignoff.date)}.</p>` : ''}</section>
+      <section class="sheetc" style="--d:0"><div class="pt-head"><div class="pt-av">${U.avatar(p, 104)}</div><div class="grow"><h1>${sel.full(p)}</h1><div class="facts"><span>Age ${p.age}</span><span aria-hidden="true">·</span><span>Folio ID ${dispId(p)}</span></div><div>${U.pill(p.condition, 'blue')}</div></div></div>
+        ${p.levelSignoff ? h`<p class="small muted" style="margin:1rem 0 0">Skills last signed off by ${p.levelSignoff.by}, ${fmtD(p.levelSignoff.date)}.</p>` : ''}</section>
       ${glance(p)}
       <section class="sheetc" style="--d:1"><h2>How to work with ${p.first}</h2><p class="small muted">Things that change how your team should interact</p>
-        ${p.howToWork.map(function (w) { return h`<div class="work note-sticky ${/^Patient/.test(w.by) ? 'voice-patient' : 'voice-team'}"><div class="by">${w.by}<span>${w.date}</span></div><p>${w.text}</p></div>`; })}</section>
-      ${(p.supportThisVisit || []).length ? h`<section class="sheetc" style="--d:1"><h2>Where ${p.first} may need support in this visit</h2><p class="small muted">How to help today, from ${p.first} and the paediatric team</p>
-        ${p.supportThisVisit.map(function (x) { return h`<div class="work voice-team"><div class="by">${x.label}<span>${x.by ? x.by + (x.date ? ', ' + x.date : '') : ''}</span></div><p>${x.text}</p></div>`; })}</section>` : ''}
+        ${work.map(function (w) { return h`<div class="work note-sticky ${/^Patient/.test(w.by) ? 'voice-patient' : 'voice-team'}"><div class="by">${w.by}<span>${yr(w.date)}</span></div><p>${w.text}</p></div>`; })}</section>
       <section class="sheetc" style="--d:6"><h2>Notes from the paediatric team</h2><p class="small muted">Read-only history, so you can see what has been working.</p>
-        ${notes.length ? notes.map(function (n) { return h`<div class="work"><div class="by">${n.kind}<span>${n.author} · ${U.fmt(n.date)}</span></div><div><p>${n.text}</p>${n.fields ? handoff(n.fields) : ''}</div></div>`; }) : h`<p class="muted">No shared notes.</p>`}</section>
-      ${medsSection(p)}
-      ${demo ? h`<div class="fold">Fold: below this line is context, reached by scrolling</div>` : h`<div class="fold" aria-hidden="true"></div>`}
-      <section class="sheetc" style="--d:5"><h2>What ${p.first} can do on their own</h2><p class="small muted">Signed off in person by the paediatric team. Newest first in each area.</p>
-        ${own.length ? h`<div class="sk2 own-areas" style="margin-top:.75rem">${F.AREAS.map(function (a) { var list = own.filter(function (s) { return s.area === a.id; }); if (!list.length) return '';
-          var row = function (s) { return h`<div class="it2"><b>${s.name}</b><span>${s.evidence}${earned[s.id] ? ' · since ' + U.monthYear(earned[s.id]) : ''}</span></div>`; };
-          return h`<div class="own-area"><div class="eyebrow">${a.name}</div>${list.slice(0, 3).map(row)}${list.length > 3 ? h`<details class="more"><summary>${list.length - 3} more</summary>${list.slice(3).map(row)}</details>` : ''}</div>`; })}</div>` : h`<p class="muted">Nothing signed off yet.</p>`}
+        ${notes.length ? notes.map(function (n) { return h`<div class="work"><div class="by">${n.kind}<span>${n.author} · ${fmtD(n.date)}</span></div><div><p>${n.text}</p>${n.fields ? handoff(n.fields, ho && n.id === ho.id) : ''}</div></div>`; }) : h`<p class="muted">No shared notes.</p>`}</section>
+      <section class="sheetc" style="--d:5"><h2>What ${p.first} can do on their own</h2><p class="small muted">Signed off in person by the paediatric team.</p>
+        ${own.length ? h`<div class="own-areas" style="margin-top:.75rem">${F.AREAS.map(function (a) { var list = own.filter(function (s) { return s.area === a.id; }); if (!list.length) return '';
+          var row = function (s) { return h`<div class="it2"><b>${s.name}</b><span>${s.evidence}${earned[s.id] ? ' · since ' + monthD(earned[s.id]) : ''}</span></div>`; };
+          /* V7: one line per area, open it for the skills */
+          return h`<details class="own-line" data-k="own-${a.id}"><summary><b>${a.name}:</b> ${list.length} ${list.length === 1 ? 'skill' : 'skills'} on their own</summary><div class="sk2">${list.map(row)}</div></details>`; })}</div>` : h`<p class="muted">Nothing signed off yet.</p>`}
       </section>
-      <section class="sheetc" style="--d:5"><h2>Still building</h2><div class="sk2" style="margin-top:.75rem">
-        <div>${still.length ? still.map(function (s) { return h`<div class="it2"><b>${s.name} ${U.skillPill(p.skills[s.id])}</b><span>${s.evidence}</span></div>`; }) : h`<p class="muted">Nothing in progress right now.</p>`}</div>
-        <div>
-          ${p.decisionSupport ? h`<div class="it2"><b>Make big decisions ${U.pill('With help', 'help')}</b><span>${p.decisionSupport.name}${p.decisionSupport.rel ? ', ' + p.decisionSupport.rel.toLowerCase() : ''}, helps with major decisions.</span></div>` : ''}</div></div>
-        ${legend()}</section>
+      <section class="sheetc" style="--d:5"><h2>Still building</h2>
+        ${still.length ? h`<div class="sk2" style="margin-top:.75rem">${still.map(function (s) { return h`<div class="it2"><b>${s.name} ${U.skillPill(p.skills[s.id])}</b><span>${s.evidence}</span></div>`; })}</div>` : h`<p class="muted">Nothing in progress right now.</p>`}</section>
       <div class="cols" style="margin-bottom:1.1rem">
-        <section class="sheetc" style="--d:2"><h2>Family contacts</h2>${vis.length ? vis.map(function (c) { return contact(c, c.rel); }) : h`<p class="muted">${p.first} has chosen not to share family contacts.</p>`}</section>
+        <section class="sheetc" style="--d:2"><h2>Family contacts</h2>${vis.length ? vis.map(function (c) { return contact(c, c.rel, trustChip(c)); }) : h`<p class="muted">${p.first} has chosen not to share family contacts.</p>`}</section>
         <section class="sheetc" style="--d:3"><h2>Past and current care team</h2>${p.careTeam.filter(function (c) { return c.name && c.name !== 'Not added yet'; }).map(function (c) { return contact(c, c.role); })}</section>
       </div>
       <section class="sheetc" style="--d:4"><h2>Records and resources ${p.first} has linked</h2><p class="small muted">${F.COPY.noRecords}</p>
@@ -279,8 +323,14 @@
     if (!first) app.classList.remove('enter'); else app.classList.add('enter'); first = false;
     setTimeout(function () { app.classList.remove('enter'); }, 1400);
     var p = pid ? sel.patient(pid) : null, how = demo ? 'Demo entry' : via;
-    if (ended) { app.innerHTML = msgPage('This session has ended', 'For privacy, the profile closes after ' + minutes() + ' minutes. Tap or scan the card again to reopen it.', demo ? h`<p><a class="btn btn-primary" href="?demo=1">Back to demo entry</a></p>` : '', 'ended').s; return; }
-    if (p && p.card.status === 'active' || (demo && p)) { var y = window.scrollY; app.innerHTML = view(p, how).s; window.scrollTo(0, y); return; }
+    if (ended && stoppedBy) { app.innerHTML = msgPage(stoppedBy + ' stopped sharing', 'The profile is closed. Ask ' + stoppedBy + ' in person if you need it again.', backDemo(), 'ended').s; return; }
+    if (ended) { app.innerHTML = msgPage('This session has ended', 'For privacy, the profile closes after ' + minutes() + ' minutes. Tap or scan the card again to reopen it.', backDemo(), 'ended').s; return; }
+    if (p && p.card.status === 'active' || (demo && p)) {
+      /* Keep open lists open when the store changes under the reader */
+      var y = window.scrollY, keep = [].map.call(app.querySelectorAll('details[open][data-k]'), function (d) { return d.getAttribute('data-k'); });
+      app.innerHTML = view(p, how).s; window.scrollTo(0, y);
+      keep.forEach(function (k) { var d = app.querySelector('details[data-k="' + k + '"]'); if (d) d.open = true; }); return;
+    }
     clearInterval(timer); ended = true;
     app.innerHTML = msgPage('This card is not active', 'It was turned off while open. Ask the patient or their clinic for help.', '', 'inactive').s;
   }
@@ -290,7 +340,7 @@
     if (demo && !params.get('p')) {
       var pts = S.get().patients.filter(function (x) { return x.card.status === 'active'; });
       app.innerHTML = h`${bar(null)}<main id="main" class="center">${U.mark(64)}<div class="eyebrow red">Demo mode</div><h1 style="font-size:2rem;margin:.4rem 0 .6rem">Pick a patient to preview</h1><p class="muted" style="margin-inline:auto">For the Folio team only. A real card opens to the patient's consent screen, and carries an unguessable link, never a name.</p>
-        ${scanButton()}<div class="pick">${pts.map(function (x) { return h`<a href="?demo=1&p=${x.id}">${U.avatar(x, 40)}<span><b>${sel.full(x)}</b><br><span class="small muted">Folio ID ${sel.fid(x.folioId)}</span></span></a>`; })}</div></main>`.s;
+        ${scanButton()}<div class="pick">${pts.map(function (x) { return h`<a href="?demo=1&p=${x.id}">${U.avatar(x, 40)}<span><b>${sel.full(x)}</b><br><span class="small muted">Folio ID ${dispId(x)}</span></span></a>`; })}</div></main>`.s;
       return;
     }
     if (!demo && !token) { app.innerHTML = msgPage('Open a patient\'s card', 'Tap the card to the back of your phone, or scan its QR code with the camera.', scanButton(), 'invalid').s; return; }
@@ -308,7 +358,7 @@
       viewer = saved.viewer || ''; req = Object.assign({}, r); phase = 'waiting';
       reqTimer = setTimeout(expire, REQ_MS - age); showWaiting(p); return;
     }
-    app.innerHTML = consentPage(p, pending.how).s;
+    app.innerHTML = consentPage(p).s;
     var b = app.querySelector('.consent .btn-primary'); if (b) b.focus();
   }
   S.sub(function () { if (pid && !ended && !document.querySelector('dialog[open]') && !document.activeElement.matches('textarea,input')) render(); });

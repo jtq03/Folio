@@ -253,3 +253,29 @@ table.data .shape-tile { width: 38px; height: 38px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ring .ring-v { stroke: var(--lime); } }
 /* Add patient: the card shape picker inside the form */
 .add-card .shape-pick { margin: 0 0 1rem; }
+
+/* Dec 1 review, round 2 */
+/* Small label inside a card that already has a heading: sentence case, not an all-caps eyebrow */
+.sub-label { margin: .9rem 0 .3rem; font: 600 .95rem/1.3 var(--font-ui); color: var(--fg-1); }
+.vq .sub-label { margin-top: 0; }
+/* Home: Today and this week */
+.week-sec { margin-bottom: 1.25rem; }
+.week-when { display: flex; flex-direction: column; flex: none; width: 6.5rem; line-height: 1.25; }
+.week-sec li.is-today .week-when b { color: var(--fg-headline); }
+/* Visit header: icon-only back link */
+.crumb.crumb-icon { width: 40px; height: 40px; justify-content: center; border-radius: 999px; margin-bottom: .5rem; }
+.crumb.crumb-icon:hover { background: var(--bg-inset); }
+.crumb.crumb-icon:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+/* Visit step 1: the teen's view as one small pill */
+.says-pill { display: inline-block; margin-top: .35rem; }
+.says-pill .pill { font-size: .8rem; }
+/* Visit Decide: last paediatric visit checkbox */
+.last-paeds { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+/* Profile: skills with two labelled columns */
+.skill-cols { margin: .5rem 0 .25rem; }
+.skill-cols td:not(:first-child), .skill-cols th:not(:first-child) { white-space: nowrap; }
+/* Handoff form hint (gentle, never blocks) */
+.field-hint { margin: .25rem 0 0; }
+/* Cards: the current shape as icon plus name */
+.shape-now { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; color: var(--fg-1); }
+.shape-now .shape-ic { flex: none; }

@@ -66,24 +66,12 @@
   /* =====================================================================
      1. Greeting: time of day and progress aware, stable for the whole day
      ===================================================================== */
-  var GREET = {
-    morning: ['Morning, {n}', 'Good morning, {n}', 'Up and at it, {n}'],
-    afternoon: ['Afternoon, {n}', 'Hey {n}', 'Good to see you, {n}'],
-    evening: ['Evening, {n}', 'Hey {n}', 'Good evening, {n}'],
-    night: ['Still up, {n}?', 'Late one, {n}?', 'Hi {n}'],
-    any: ['Welcome back, {n}', 'Hey there, {n}', 'Look who it is, {n}'],
-    near: ['Nearly there, {n}', 'So close, {n}', 'On a roll, {n}'],
-    top: ['Top of the stairs, {n}', 'You did it, {n}']
-  };
+  /* Dec 1 review H2: just the time of day and the name ("Afternoon, Maya"). The first Home after setup says welcome. */
+  var GREET = { morning: 'Morning, {n}', afternoon: 'Afternoon, {n}', evening: 'Evening, {n}', night: 'Hi {n}' };
   function greeting(p) {
     var hr = new Date().getHours(), tod = hr < 5 ? 'night' : hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : hr < 22 ? 'evening' : 'night';
-    var own = ownCount(p), pool;
-    /* v3: the first Home after setup is not a "welcome back" */
     try { if (sessionStorage.getItem('folio.app.new') === p.id) return 'Welcome to Folio, {n}'; } catch (e) {}
-    if (p.transferred || (p.level >= 10 && own === F.skillsOfLevel(10).length)) pool = GREET.top;
-    else if (own >= 3 || p.level >= 9) pool = GREET.near.concat(GREET[tod]);
-    else pool = GREET[tod].concat(GREET.any);
-    return pool[hash(p.id + today() + tod) % pool.length];
+    return GREET[tod];
   }
   function unreadNote(p) {
     var seen = lsGet('folio.seen.' + p.id, []);
@@ -92,19 +80,6 @@
   function visitDays(p) {
     var v = p.nextVisit; if (!v || !v.iso) return null; var d = new Date(v.iso); if (isNaN(d.getTime()) || d.getTime() < Date.now()) return null;
     var n = new Date(); return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
-  }
-  function subline(p) {
-    var own = ownCount(p), vd = visitDays(p), help = F.Store.sel.currentSkills(p).some(function (s) { return p.skills[s.id] === 'help'; });
-    if (p.transferred) return 'You made it to adult care. That took real work.';
-    if (unreadNote(p)) return 'Your care team left you a new note.';
-    if (vd === 0) return 'Visit day. You have got this.';
-    if (vd === 1) return 'Visit tomorrow. Got your questions ready?';
-    if (vd != null && vd <= 3) return 'Next visit in ' + vd + ' days. You are ready for it.';
-    if (own === F.Store.sel.currentSkills(p).length) return 'Every skill at this level on your own. Time to get signed off.';
-    if (own >= 3) return own + ' skills on your own. That is real progress.';
-    if (own > 0) return own + ' on your own already. Keep it going.';
-    if (help) return 'Keep practising. It all adds up.';
-    return 'You are building your own health team.';
   }
   function applyGreeting(pg, p) {
     var h1 = pg.querySelector('.ios-large h1'), sub = pg.querySelector('.ios-large .ios-sub'); if (!h1) return;
@@ -116,7 +91,7 @@
       var em = document.createElement('em'); em.textContent = nm; h1.appendChild(em);
       if (parts[1]) h1.appendChild(document.createTextNode(parts[1]));
     }
-    var s = subline(p); if (sub && sub.textContent !== s) sub.textContent = s;
+    if (sub) sub.remove(); /* no count line under the greeting */
     var nt = document.querySelector('.ios-nav-t'), plain = want;
     if (nt && nt.textContent === 'Hi ' + nm) nt.textContent = plain;
   }
@@ -176,7 +151,7 @@
     var st = step.parentNode, n = [].indexOf.call(st.children, step) + 1, L = F.LEVELS[n - 1], p = me(); if (!L || !p) return;
     var state = n < p.level ? 'Done' : n === p.level ? 'You are here' : 'Coming up';
     var t = document.createElement('div'); t.className = 'fa-tip'; t.setAttribute('role', 'status');
-    t.innerHTML = '<b>Level ' + n + ' · ' + esc(L.name) + '</b><span class="fa-tip-s">' + state + '</span><small>Unlocks: ' + esc(L.unlocks) + '</small><i class="fa-tip-tail"></i>';
+    t.innerHTML = '<b>Level ' + n + ' · ' + esc(L.name) + '</b><span class="fa-tip-s">' + state + '</span><i class="fa-tip-tail"></i>';
     /* Lives in the FX layer so a store update (which morphs the stairs) cannot remove it; closes on scroll */
     fxLayer().appendChild(t);
     var sw = st.getBoundingClientRect(), r = step.getBoundingClientRect(), w = t.offsetWidth, ht = t.offsetHeight, cx = r.left + r.width / 2;
@@ -215,6 +190,8 @@
     var R = cardRig;
     R.ff.innerHTML = ''; R.ff.appendChild(front);
     R.fb.innerHTML = U.cardFace(p, 'back').s;
+    /* Dec 1 review G5: no placeholder "TYPE folio.example/id" line on the back */
+    [].forEach.call(R.fb.querySelectorAll('.fc-right p'), function (x) { var b = x.querySelector('b'); if (b && /^type$/i.test(b.textContent.trim())) x.remove(); });
     R.flip.classList.toggle('on', flipped);
     R.float.classList.toggle('sq', /square/.test(front.className));
     setFlipLabel();
@@ -377,7 +354,8 @@
   var toasted = {};
   var sheetEl = null, sheetSig = '', slapping = false;
   function sheetHTML(p, ss) {
-    if (F.Stickers) return F.Stickers.book(p, { fresh: ss.fresh });
+    /* Dec 1 review L1: Levels shows only this level's stickers; the full book is one tap away (#/levels/stickers) */
+    if (F.Stickers) return F.Stickers.book(p, { fresh: ss.fresh, level: p.level });
     var n = Object.keys(ss.earned).length;
     var cells = STICKERS.map(function (d, i) {
       var got = ss.earned[d.id] && ss.fresh.indexOf(d.id) < 0, pending = ss.fresh.indexOf(d.id) >= 0;
@@ -458,21 +436,12 @@
      6. Next-visit ticket: friendly countdown, tear-in when a date is added, confetti on the day
      ===================================================================== */
   var lastVisit = {};
-  function countCopy(p) {
-    var vd = visitDays(p), q = (p.questions || []).length; if (vd == null) return '';
-    if (vd === 0) return 'Today is the day. You have got this.';
-    if (vd === 1) return q ? 'Tomorrow. Your ' + q + (q === 1 ? ' question is' : ' questions are') + ' ready.' : 'Tomorrow. Jot down one question tonight.';
-    if (vd <= 3) return vd + ' days. You have got this.';
-    if (vd <= 7) return vd + ' days to go. Plenty of time to prep.';
-    return vd + ' days away. Add questions as you think of them.';
-  }
   function ticketFun(pg, p) {
     var tk = pg.querySelector('.ios-ticket'), iso = p.nextVisit && p.nextVisit.iso || '', prev = lastVisit[p.id];
     lastVisit[p.id] = iso;
     if (!tk) return;
-    var main = tk.querySelector('.main'), txt = countCopy(p), line = main && main.querySelector(':scope > .fa-count');
-    if (main && txt) { if (!line) { line = document.createElement('p'); line.className = 'fa-count'; main.appendChild(line); } if (line.textContent !== txt) line.textContent = txt; }
-    else if (line) line.remove();
+    /* Dec 1 review H4: no extra countdown sentence; the ticket shows "In 8 days" once */
+    var oldLine = tk.querySelector('.fa-count'); if (oldLine) oldLine.remove();
     if (prev !== undefined && iso && prev !== iso) {
       var sh = pg.querySelector('.ios-ticket-sh');
       if (sh && !reduced()) {

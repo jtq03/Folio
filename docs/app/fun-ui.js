@@ -158,12 +158,11 @@
   F.fx.isRead = function (id) { return readList().indexOf(id) >= 0; };
   F.fx.readDot = function (id) { var r = F.fx.isRead(id); return '<span class="fx-dot' + (r ? ' read' : '') + '" role="img" aria-label="' + (r ? 'Read' : 'Not read yet') + '"></span>'; };
   function readSecs(r) { var m = parseInt(String(r.mins || ''), 10); return Math.max(20, Math.min(180, (m || 3) * 30)); }
+  /* Dec 1 review R4: one "Mark as read" button (no reading bar or finish line). Reading still grows the plant (readGuide). */
   F.fx.readBlock = function (r) {
     var done = F.fx.isRead(r.id);
-    return '<div class="ios-sec fx-readsec" data-rise style="--d:3"><div class="fx-readbar' + (done ? ' full' : '') + '" data-fxread="' + esc(r.id) + '" data-secs="' + readSecs(r) + '" style="--p:' + (done ? 1 : 0) + '" aria-hidden="true"><i></i>' + U.star(18).s + '</div>' +
-      '<div class="fx-readcap" aria-hidden="true"><span>' + esc(r.mins || '') + '</span><span>' + (done ? 'Read' : 'Finish line') + '</span></div>' +
-      '<div class="fx-gotit" style="margin-top:14px">' + (done ? '<span class="fx-stamp" role="img" aria-label="Marked as read">' + U.star(14).s + 'Read</span><span class="ios-detail">Marked as read. Nice work.</span>'
-        : '<button type="button" class="ios-btn" data-action="gotIt" data-id="' + esc(r.id) + '">Got it</button>') + '</div></div>';
+    return '<div class="ios-sec fx-readsec" data-rise style="--d:3"><div class="fx-gotit">' + (done ? '<span class="fx-stamp" role="img" aria-label="Marked as read">' + U.star(14).s + 'Read</span>'
+        : '<button type="button" class="ios-btn" data-action="gotIt" data-id="' + esc(r.id) + '">Mark as read</button>') + '</div></div>';
   };
   F.actions.gotIt = function (el) {
     var id = el.dataset.id, l = readList(); if (l.indexOf(id) < 0) { l.push(id); lsSet(readKey(), l); }
@@ -171,7 +170,7 @@
     haptic('success'); if (F.rerender) F.rerender(false);
     requestAnimationFrame(function () {
       var st = document.querySelector('#main .fx-stamp'); if (st && !reduced()) { st.classList.add('slam'); setTimeout(function () { burst(st, 16); }, 300); }
-      var g = document.querySelector('#main .fx-gotit .ios-detail'); if (g) g.setAttribute('role', 'status');
+      if (st) st.setAttribute('role', 'status');
     });
   };
   var readT = null, readStart = 0, readMain = null;
