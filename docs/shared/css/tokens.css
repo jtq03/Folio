@@ -114,3 +114,28 @@
 :root[data-text="lg"] { font-size: 118%; }
 :root[data-text="xl"] { font-size: 137.5%; }
 h1:focus { outline: none; }
+
+/* Dec 1 review: the portal can be set to Dark in Settings even when the device is light (data-theme="dark" on <html>,
+   set by portal/intro.js). Same values as the prefers-color-scheme blocks above. Only the portal ever sets it. */
+:root[data-theme="dark"] {
+    --bg-page: #16241D; --bg-surface: #1F3128; --bg-sunken: #29402F; --bg-inset: #1A2B22;
+    --fg-1: #F3EDE0; --fg-2: #B9C7BD; --fg-headline: #F3EDE0; --fg-disabled: #8A978D;
+    --line: #34493D; --line-strong: #6E8275;
+    --action: var(--lime); --action-hover: #C6DC5E; --action-press: #B5CB4C; --on-action: var(--green-900);
+    --focus-ring: #8FB0F0; --switch-off: #4A5E52;
+    --voice-patient: #2B3A55; --voice-care-team: #3A3427;
+    --success-bg: #22402C; --success-fg: #A9D8A0;
+    --info-bg: #1F3350;    --info-fg: #A8C4F0;
+    --warning-bg: #3D3214; --warning-fg: #F2D27A;
+    --error-bg: #47201E;   --error-fg: #F4A9A1;
+    /* Night palette: Green 900 family paper, cards one step lighter, warm cream text, tints as deep hues */
+    --bg-inverse: #0F1913; --fg-inverse: #F3EDE0;
+    --tint-lime: #2C3B20; --tint-blue: #26354D; --tint-butter: #3D3214; --tint-beige: #3A3427;
+    --tint-row: #2A4034; --on-tint: #F3EDE0;
+    --bg-disabled: #29402F; --fg-disabled: #A3B0A6;
+    --fg-placeholder: #A9B8AE;
+    --scrim: rgba(5,10,7,.7);
+    --shadow-float: 0 12px 32px rgba(0,0,0,.45);
+    color-scheme: dark;
+  }
+:root[data-theme="dark"][data-contrast="high"] { --line: #8FA396; --line-strong: #C9D3CB; --fg-placeholder: #D5DED7; --bg-surface: #13201A; --bg-page: #0E1813; }

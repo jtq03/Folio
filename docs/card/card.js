@@ -7,11 +7,13 @@
   var pid = null, deadline = 0, ended = false, timer = null, warned = false, openedAt = new Date(), viewer = '';
 
   function minutes() { return (S.get().program.timeout || 10); }
+  /* v3: the viewer can name themselves before the request goes out, so the teen sees exactly who is asking and who looked */
+  function whoLabel() { return viewer ? viewer + (demo ? ' (demo)' : '') : demo ? 'Demo entry (team)' : 'Adult clinic (ER or clinic tap)'; }
   function startSession(p, how) {
     pid = p.id; ended = false; deadline = Date.now() + minutes() * 60000;
     var k = 'folio.logged.' + p.id + '.' + how;
     /* v3: the viewer can name themselves on the consent screen, so the teen sees exactly who looked */
-    var who = viewer ? viewer + (demo ? ' (demo)' : '') : demo ? 'Demo entry (team)' : 'Adult clinic (ER or clinic tap)';
+    var who = whoLabel();
     try { if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); A.log(p.id, who, how); } } catch (e) { A.log(p.id, who, how); }
     clearInterval(timer); timer = setInterval(tick, 1000);
   }
@@ -100,15 +102,15 @@
     var ec = p.contacts.filter(function (x) { return x.visible && x.phone; })[0];
     var ho = sel.notesFor(p, 'adult').filter(function (n) { return n.kind === 'Handoff note' && n.fields; })[0];
     var fd = p.careTeam.filter(function (t) { return /family doctor/i.test(t.role) && t.name && t.name !== 'Not added yet'; })[0];
-    var item = function (label, value, from, cls, extra) { return h`<div class="gl-i ${cls || ''}"><dt>${cls === 'gl-alert' ? ic('alert', 14) : cls === 'gl-flag' ? ic('info', 14) : ''}${label}</dt><dd><span class="gl-v">${value}</span>${extra || ''}<span class="gl-src">${from}</span></dd></div>`; };
+    var item = function (label, value, from, cls, extra) { return h`<div class="gl-i ${cls || ''}"><dt>${cls === 'gl-alert' ? ic('alert', 14) : cls === 'gl-flag' ? ic('info', 14) : cls === 'gl-ec' ? ic('phone', 14) : ''}${label}</dt><dd><span class="gl-v">${value}</span>${extra || ''}<span class="gl-src">${from}</span></dd></div>`; };
     var s3 = p.summary3;
-    return h`<section class="sheetc glance" style="--d:1" aria-labelledby="gl-h"><h2 id="gl-h">At a glance</h2>
+    return h`<section class="sheetc glance" style="--d:1" aria-labelledby="gl-h"><div class="gl-top"><h2 id="gl-h">At a glance</h2><span class="gl-first">Read this first</span></div>
       ${s3 ? h`<div class="gl-words voice-patient"><div class="by">In ${p.first}'s words<span>From ${p.first}, ${U.fmtFull(s3.date)}</span></div><p>${[s3.s1, s3.s2, s3.s3].filter(Boolean).join(' ')}</p></div>` : ''}
       <dl class="gl">
         ${item('Allergies', alTxt, al.length || p.noAllergies ? src : 'Not on file', al.length ? 'gl-alert' : '')}
         ${item('Condition and insulin', p.condition + (insulin.length ? '. ' + insulin.join(', ') : ''), meds.length ? src : 'Not on file')}
         ${devices.length ? item('Devices', devices.map(function (d, i) { return i ? d.charAt(0).toLowerCase() + d.slice(1) : d; }).join(', '), src) : ''}
-        ${ec ? item('Emergency contact', ec.name + ', ' + ec.rel.split(',')[0].toLowerCase(), 'From ' + p.first, '', h`<a class="btn btn-sm btn-primary key gl-call" href="tel:${ec.phone.replace(/[^\d+]/g, '')}">${ic('phone', 16)} Call ${ec.phone}</a>`) : item('Emergency contact', p.first + ' has not shared a family contact.', 'From ' + p.first)}
+        ${ec ? item('Emergency contact', ec.name + ', ' + ec.rel.split(',')[0].toLowerCase(), 'From ' + p.first, 'gl-ec', h`<a class="btn btn-sm btn-primary key gl-call" href="tel:${ec.phone.replace(/[^\d+]/g, '')}">${ic('phone', 16)} Call ${ec.phone}</a>`) : item('Emergency contact', p.first + ' has not shared a family contact.', 'From ' + p.first, 'gl-ec')}
         ${p.decisionSupport ? item('Big decisions', 'With help from ' + p.decisionSupport.name + (p.decisionSupport.rel ? ', ' + p.decisionSupport.rel.toLowerCase() : ''), 'Paediatric team') : ''}
         ${item('Adult care', (ho && ho.fields.referrals ? ho.fields.referrals + ' ' : '') + (fd ? 'Family doctor: ' + fd.name + '.' : ho && /family doctor/i.test(ho.fields.referrals || '') ? '' : 'No adult family doctor yet.'), ho ? 'Handoff note, ' + ho.author + ', ' + U.fmtFull(ho.date) : 'Care team list', fd ? '' : 'gl-flag')}
       </dl></section>`;
@@ -122,29 +124,115 @@
     var rows = [['meds', 'Medications and repeats'], ['referrals', 'Referrals and who takes over'], ['upcoming', 'Upcoming and due'], ['managed', 'How diabetes has been managed'], ['watch', 'What to watch']].filter(function (r) { return f[r[0]]; });
     return rows.length ? h`<dl class="handoff">${rows.map(function (r) { return h`<div><dt>${r[1]}</dt><dd>${f[r[0]]}</dd></div>`; })}</dl>` : '';
   }
-  /* A5: the patient's consent screen, shown before the profile opens */
-  var pending = null;
+  /* A5 + Dec 1 review: the consent screen, then the patient approves in their own app before anything opens.
+     Order: tap, name and clinic + Send request, waiting, approved (profile opens and the visit is logged) or declined.
+     The request lives on the patient record (p.accessRequest), so it reaches the teen's phone through sync (another
+     device) or the store's cross-tab sync (another tab). The teen side is docs/app/approve.js.
+     Shape: { id, who, named, how, at (ISO), status: 'pending' | 'approved' | 'denied' | 'cancelled' | 'expired', decidedAt } */
+  var pending = null, req = null, reqTimer = null, phase = '';
+  var REQ_MS = 3 * 60000; /* keep in step with EXPIRE_MS in docs/app/approve.js */
+  var reqKey = function (id) { return 'folio.req.' + id; };
+  function remember() { try { sessionStorage.setItem(reqKey(pending.p.id), JSON.stringify({ id: req.id, viewer: viewer })); } catch (e) {} }
+  function forget(id) { try { sessionStorage.removeItem(reqKey(id)); } catch (e) {} }
+  function backDemo() { return demo ? h`<p><a class="btn btn-primary" href="?demo=1">Back to demo entry</a></p>` : ''; }
+  /* Mark our own request on the record, only while it is still ours and still waiting */
+  function setStatus(pidX, status) {
+    var p = sel.patient(pidX), r = p && p.accessRequest;
+    if (req && r && r.id === req.id && r.status === 'pending') A.updatePatient(pidX, { accessRequest: Object.assign({}, r, { status: status, decidedAt: new Date().toISOString() }) });
+  }
+
   function consentPage(p, how) {
     var st = S.get();
     return h`${bar(null)}<main id="main" class="center msg consent"><div class="art">${U.avatar(p, 88)}</div>
-      <h1 style="font-size:2rem;margin-bottom:.5rem">${sel.full(p)} shared their Folio profile with your team</h1>
-      <p class="muted" style="margin-inline:auto">Age ${p.age} · ${p.condition}. Shared using ${p.first}'s own sharing settings.</p>
+      <h1 style="font-size:2rem;margin-bottom:.5rem">Ask ${p.first} to open their Folio profile</h1>
+      <p class="muted" style="margin-inline:auto">${sel.full(p)} approves each visit in their Folio app. Nothing is shown until they say yes.</p>
       <p class="small what" style="margin-inline:auto">Folio is a transition program from ${st.clinic.org}. It links to health records and stores none. Each part says who wrote it and when.</p>
-      <form class="sheetc" style="text-align:left;max-width:34rem;margin:1.2rem auto" data-submit="consentOpen"><div class="eyebrow">You will see</div>
+      <form class="sheetc" style="text-align:left;max-width:34rem;margin:1.2rem auto" data-submit="sendRequest"><div class="eyebrow">Once ${p.first} approves, you will see</div>
         <ul class="seelist"><li>Allergies, medications and who to call, at a glance</li><li>How to work with ${p.first}, and where they may need support today</li><li>Family and care team contacts ${p.first} chose to share</li><li>What ${p.first} can and cannot do on their own</li><li>Records and resources ${p.first} linked</li><li>Notes from the paediatric team</li></ul>
         <label for="vw" style="margin-top:1rem">Your name and clinic <span class="muted">(optional)</span></label>
-        <input id="vw" name="who" type="text" autocomplete="name" maxlength="80" aria-describedby="vw-h">
-        <p class="small muted" id="vw-h" style="margin:.35rem 0 0">${p.first} sees who opened their profile. This visit is logged and the profile closes after ${minutes()} minutes.</p>
-        <p class="row" style="justify-content:center;gap:.75rem;margin:1.1rem 0 0"><button class="btn btn-primary">Open profile</button><button type="button" class="btn" data-action="consentDecline">Not now</button></p></form></main>`;
+        <input id="vw" name="who" type="text" autocomplete="name" maxlength="80" value="${viewer}" placeholder="Dr. Rivera, Westside Clinic" aria-describedby="vw-h">
+        <p class="small muted" id="vw-h" style="margin:.35rem 0 0">${p.first} sees this name in the request, so they know who is asking. Every visit is logged and the profile closes after ${minutes()} minutes.</p>
+        <p class="row" style="justify-content:center;gap:.75rem;margin:1.1rem 0 0"><button class="btn btn-primary">Send request</button><button type="button" class="btn" data-action="consentDecline">Not now</button></p></form></main>`;
   }
-  F.actions.consentOpen = function (d) { if (!pending) return; var x = pending; pending = null; viewer = String((d && d.who) || '').trim().slice(0, 80); startSession(x.p, x.how); render(); var m = document.getElementById('main'); if (m) m.focus && m.focus(); };
+  function waitingPage(p) {
+    return h`${bar(null)}<main id="main" class="center msg waiting"><div class="art">${U.avatar(p, 88)}</div>
+      <div class="wait-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1 id="wait-h" tabindex="-1" style="font-size:2rem;margin-bottom:.5rem">Waiting for ${p.first} to approve</h1>
+      <p class="muted" style="margin-inline:auto">We sent a request to ${p.first}'s Folio app. The profile opens once they approve.</p>
+      <p class="small what" style="margin-inline:auto">Asking as <b>${req.who}</b>. The request ends after ${REQ_MS / 60000} minutes if there is no reply.</p>
+      <p class="row" style="justify-content:center;gap:.75rem;margin:1.1rem 0 0"><button type="button" class="btn" data-action="cancelRequest">Cancel</button></p>
+      ${demo ? h`<div class="demo-approve" role="group" aria-labelledby="demo-ap-h"><div class="eyebrow red" id="demo-ap-h">Demo only</div><p class="small" style="margin:.25rem 0 .75rem">No second phone? Answer as ${p.first} on this device.</p>
+        <p class="row" style="justify-content:center;gap:.75rem;margin:0"><button type="button" class="btn btn-primary" data-action="demoApprove">Approve as ${p.first} (demo)</button><button type="button" class="btn" data-action="demoDecline">Decline as ${p.first} (demo)</button></p></div>` : ''}</main>`;
+  }
+  function showWaiting(p) {
+    app.innerHTML = waitingPage(p).s;
+    var t = document.getElementById('wait-h'); if (t) t.focus();
+  }
+  function sendReq() {
+    if (!pending) return;
+    var p = pending.p;
+    req = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), who: whoLabel(), named: !!viewer, how: pending.how, at: new Date().toISOString(), status: 'pending' };
+    phase = 'waiting';
+    A.updatePatient(p.id, { accessRequest: Object.assign({}, req) });
+    remember();
+    clearTimeout(reqTimer); reqTimer = setTimeout(expire, REQ_MS);
+    showWaiting(p);
+  }
+  F.actions.sendRequest = function (d) { if (!pending) return; viewer = String((d && d.who) || '').trim().slice(0, 80); sendReq(); };
+  F.actions.resendRequest = function () { sendReq(); };
+
+  /* The patient said yes: start the session (this is when the visit is logged) and open the profile */
+  function approved(p) {
+    phase = ''; clearTimeout(reqTimer); var x = pending; pending = null; forget(p.id);
+    openedAt = new Date(); startSession(p, x.how); render();
+    var m = document.getElementById('main'); if (m) { m.setAttribute('tabindex', '-1'); m.focus(); }
+    U.toast(p.first + ' approved. The profile is open.');
+  }
+  function declined(p) {
+    phase = 'done'; clearTimeout(reqTimer); pending = null; forget(p.id);
+    app.innerHTML = msgPage(p.first + ' declined', 'Ask them in person. Nothing from their profile was shown.', backDemo(), 'invalid').s;
+    var t = app.querySelector('h1'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
+  }
+  function expire() {
+    if (phase !== 'waiting' || !pending) return;
+    var p = pending.p; setStatus(p.id, 'expired'); phase = 'expired'; forget(p.id);
+    A.log(p.id, req.who, pending.how + ', no reply');
+    app.innerHTML = msgPage('No reply from ' + p.first, 'The request ended after ' + (REQ_MS / 60000) + ' minutes and nothing was shown. Check that ' + p.first + ' has their phone, then send it again.',
+      h`<p class="row" style="justify-content:center;gap:.75rem"><button type="button" class="btn btn-primary" data-action="resendRequest">Send again</button><button type="button" class="btn" data-action="endRequest">Cancel</button></p>`, 'ended').s;
+    var b = app.querySelector('[data-action="resendRequest"]'); if (b) b.focus();
+  }
+  F.actions.cancelRequest = function () {
+    if (!pending) return; var p = pending.p;
+    clearTimeout(reqTimer); phase = 'done'; setStatus(p.id, 'cancelled'); forget(p.id);
+    A.log(p.id, req.who, pending.how + ', not opened'); pending = null;
+    app.innerHTML = msgPage('Request cancelled', 'Nothing was shown. Tap or scan the card again if you need it.', backDemo(), 'ended').s;
+  };
+  F.actions.endRequest = function () { pending = null; phase = 'done'; app.innerHTML = msgPage('Profile not opened', 'Nothing was shown. Tap or scan the card again if you need it.', backDemo(), 'ended').s; };
+  /* Demo mode on one device: the presenter answers as the patient. Same record change as the app, so the flow is real. */
+  F.actions.demoApprove = function () { if (demo && pending && phase === 'waiting') setStatus(pending.p.id, 'approved'); };
+  F.actions.demoDecline = function () {
+    if (!demo || !pending || phase !== 'waiting') return; var p = pending.p, w = req.who, how = pending.how;
+    setStatus(p.id, 'denied'); A.log(p.id, w, how + ', declined by ' + p.first);
+  };
+  /* Move on when the request changes, whichever device or tab answered */
+  S.sub(function () {
+    if (phase !== 'waiting' || !pending || !req) return;
+    var p = sel.patient(pending.p.id), r = p && p.accessRequest;
+    if (!p || (!demo && p.card.status !== 'active')) {
+      clearTimeout(reqTimer); phase = 'done'; pending = null;
+      app.innerHTML = msgPage('This card is not active', 'It was turned off while the request was waiting. Ask the patient or their clinic for help.', '', 'inactive').s; return;
+    }
+    if (!r || r.id !== req.id) return;
+    if (r.status === 'approved') approved(p);
+    else if (r.status === 'denied') declined(p);
+  });
+
   F.actions.consentDecline = function () {
     if (!pending) return; var x = pending; pending = null;
-    var nm = document.getElementById('vw'), who = nm && nm.value.trim() ? nm.value.trim().slice(0, 80) + (demo ? ' (demo)' : '') : demo ? 'Demo entry (team)' : 'Adult clinic (ER or clinic tap)';
-    A.log(x.p.id, who, x.how + ', not opened');
-    app.innerHTML = msgPage('Profile not opened', 'Nothing was shown. Tap or scan the card again if you need it.', demo ? h`<p><a class="btn btn-primary" href="?demo=1">Back to demo entry</a></p>` : '', 'ended').s;
+    var nm = document.getElementById('vw'); viewer = nm && nm.value.trim() ? nm.value.trim().slice(0, 80) : '';
+    A.log(x.p.id, whoLabel(), x.how + ', not opened');
+    app.innerHTML = msgPage('Profile not opened', 'Nothing was shown. Tap or scan the card again if you need it.', backDemo(), 'ended').s;
   };
-
   /* Priority order: at a glance, how to work with them, support today, the paediatric handoff, the full medication list.
      Below the fold: what they can do on their own, contacts, records, and adding a note. */
   function view(p, how) {
@@ -213,6 +301,13 @@
       return;
     }
     pending = { p: p, how: demo ? 'Demo entry' : via };
+    /* A reload while waiting picks the same request back up instead of sending a second one */
+    var saved = null, r = p.accessRequest; try { saved = JSON.parse(sessionStorage.getItem(reqKey(p.id)) || 'null'); } catch (e) {}
+    var age = r ? Date.now() - Date.parse(r.at) : Infinity;
+    if (saved && r && r.id === saved.id && r.status === 'pending' && age < REQ_MS) {
+      viewer = saved.viewer || ''; req = Object.assign({}, r); phase = 'waiting';
+      reqTimer = setTimeout(expire, REQ_MS - age); showWaiting(p); return;
+    }
     app.innerHTML = consentPage(p, pending.how).s;
     var b = app.querySelector('.consent .btn-primary'); if (b) b.focus();
   }

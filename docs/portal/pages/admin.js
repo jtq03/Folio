@@ -20,28 +20,42 @@
       <tbody>${rows.map(function (a) { var p = sel.patient(a.pid); return h`<tr><td>${U.fmtTime(a.time)}</td><td>${p ? h`<a class="rowlink" href="#/patients/${p.id}">${sel.full(p)}</a>` : a.pid}</td><td>${a.who}</td><td>${a.how.indexOf('Card') === 0 ? U.pill(a.how, 'blue') : a.how}</td></tr>`; })}</tbody></table>${rows.length ? '' : U.empty('Nothing here', 'No opens match.')}</div>` };
   };
 
-  F.actions.addResource = function () {
-    U.formModal({ title: 'Add a resource', lead: 'Published resources appear in the patient app.', fields: [
-      { name: 'title', label: 'Title', req: true }, { name: 'kind', label: 'Type', type: 'select', options: ['Guide', 'Checklist', 'Video', 'Worksheet'] },
-      { name: 'mins', label: 'Length (for example "5 min read")', value: '5 min read' }, { name: 'tag', label: 'Topic', type: 'select', options: ['Learn', 'Visits', 'Speaking up'] },
-      { name: 'body', label: 'Content', type: 'textarea', req: true }], cta: 'Add resource',
-      onSubmit: function (d) { A.addResource({ title: d.title, kind: d.kind, mins: d.mins, tags: [d.tag], body: d.body }); U.toast('Resource added'); } });
-  };
+  /* Dec 1 review: one form for add and edit. Type Video shows a "Video link" field (YouTube or an MP4 web address),
+     saved on the resource as r.video; the patient app plays it or shows a placeholder. */
+  var TOPICS = ['Learn', 'Visits', 'Speaking up'];
+  function resForm(r) {
+    var tag = r && r.tags && r.tags[0] || 'Learn', topics = TOPICS.indexOf(tag) < 0 ? TOPICS.concat([tag]) : TOPICS;
+    var dlg = U.formModal({ title: r ? 'Edit resource' : 'Add a resource', lead: 'Published resources appear in the patient app.', fields: [
+      { name: 'title', label: 'Title', req: true, value: r ? r.title : '' }, { name: 'kind', label: 'Type', type: 'select', options: ['Guide', 'Checklist', 'Video', 'Worksheet'], value: r ? r.kind : 'Guide' },
+      { name: 'video', label: 'Video link (YouTube or MP4 web address)', type: 'url', value: r && r.video || '' },
+      { name: 'mins', label: 'Length (for example "5 min read")', value: r ? r.mins : '5 min read' }, { name: 'tag', label: 'Topic', type: 'select', options: topics, value: tag },
+      { name: 'body', label: 'Content', type: 'textarea', req: true, value: r ? r.body : '' }], cta: r ? 'Save changes' : 'Add resource',
+      onSubmit: function (d) {
+        var f = { title: d.title, kind: d.kind, mins: d.mins, body: d.body, video: d.kind === 'Video' ? (d.video || '').trim() : '' };
+        if (r) { f.tags = [d.tag].concat((r.tags || []).filter(function (t) { return t !== d.tag; }).slice(1)); A.updateResource(r.id, f); U.toast('Resource saved'); }
+        else { f.tags = [d.tag]; A.addResource(f); U.toast('Resource added'); }
+      } });
+    if (!dlg) return;
+    var kind = dlg.querySelector('#f_kind'), vid = dlg.querySelector('#f_video'), lab = dlg.querySelector('label[for="f_video"]');
+    var sync = function () { var on = kind.value === 'Video'; vid.style.display = lab.style.display = on ? '' : 'none'; vid.disabled = !on; };
+    kind.addEventListener('change', sync); sync();
+  }
+  F.actions.addResource = function () { resForm(null); };
+  F.actions.editRes = function (el) { var r = S.get().resources.filter(function (x) { return x.id === el.dataset.id; })[0]; if (r) resForm(r); };
   F.actions.togglePub = function (el) { A.togglePublish(el.dataset.id); };
-  F.actions.rmRes = function (el) { U.confirmModal({ title: 'Remove this resource?', body: 'Patients will no longer see it.', cta: 'Remove', danger: true, onOk: function () { A.removeResource(el.dataset.id); } }); };
-  F.actions.prevRes = function (el) { var r = S.get().resources.filter(function (x) { return x.id === el.dataset.id; })[0]; U.modal(h`<div class="eyebrow">${r.kind} · ${r.mins}</div><h2 style="margin:.4rem 0 .75rem">${r.title}</h2><p>${r.body}</p><div class="mform-actions"><button class="btn btn-primary" data-close>Done</button></div>`); };
+  /* Only resources the clinic added (r.custom) can be deleted. Built-in Folio guides can only be unpublished. */
+  F.actions.rmRes = function (el) { var r = S.get().resources.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!r || !r.custom) return; U.confirmModal({ title: 'Delete this resource?', body: 'Patients will no longer see it. This cannot be undone.', cta: 'Delete', danger: true, onOk: function () { A.removeResource(r.id); U.toast('Resource deleted'); } }); };
+  F.actions.prevRes = function (el) { var r = S.get().resources.filter(function (x) { return x.id === el.dataset.id; })[0]; U.modal(h`<div class="eyebrow">${r.kind} · ${r.mins}</div><h2 style="margin:.4rem 0 .75rem">${r.title}</h2>${r.video ? h`<p class="small">${ic('link', 16)} <a href="${r.video}" target="_blank" rel="noopener">Open the video ${ic('ext', 13)}</a></p>` : ''}<p>${r.body}</p><div class="mform-actions"><button class="btn btn-primary" data-close>Done</button></div>`); };
 
   F.Pages.resources = function () {
-    /* Priority: draft guides waiting for a diabetes educator's review come first */
-    var rs = S.get().resources.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return (b.r.review ? 1 : 0) - (a.r.review ? 1 : 0) || a.i - b.i; }).map(function (x) { return x.r; });
+    var rs = S.get().resources;
     return { title: 'Resources', html: h`
-      ${F.Pages.head('Library', h`<em class="it">Resources</em>`, 'Curate what patients see in their app. Unpublish to hide without deleting.', h`<button class="btn btn-primary" data-action="addResource">${ic('plus')} Add resource</button>`)}
+      ${F.Pages.head('Library', h`<em class="it">Resources</em>`, 'Curate what patients see in their app. Unpublish to hide a resource. Resources your clinic added can also be deleted.', h`<button class="btn btn-primary" data-action="addResource">${ic('plus')} Add resource</button>`)}
       <div class="table-wrap sec plain" style="padding:.5rem"><table class="data"><caption class="sr">Resources</caption><thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Topic</th><th scope="col">Published</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
-      <tbody>${rs.map(function (r) { return h`<tr><td><b>${r.title}</b><div class="tiny muted">${r.mins}${r.review ? h` · ${U.pill('Needs educator review', 'attn')}` : ''}</div></td><td>${r.kind}</td><td>${r.tags.join(', ')}</td>
+      <tbody>${rs.map(function (r) { return h`<tr><td><b>${r.title}</b><div class="tiny muted">${r.mins}${r.custom ? ' · Added by your clinic' : ''}${r.kind === 'Video' ? (r.video ? ' · Video link added' : ' · No video link yet') : ''}</div></td><td>${r.kind}</td><td>${(r.tags || []).join(', ')}</td>
         <td><label class="switch"><input type="checkbox" ${r.published ? 'checked' : ''} data-change="togglePub" data-id="${r.id}" aria-label="Published: ${r.title}"><span class="track"></span></label></td>
-        <td style="text-align:right"><button class="btn btn-sm" data-action="prevRes" data-id="${r.id}">Preview</button> <button class="btn btn-sm btn-quiet" data-action="rmRes" data-id="${r.id}" aria-label="Remove ${r.title}">${ic('trash', 16)}</button></td></tr>`; })}</tbody></table></div>` };
+        <td style="text-align:right"><span class="row gap-s" style="justify-content:flex-end"><button class="btn btn-sm" data-action="prevRes" data-id="${r.id}">Preview</button><button class="btn btn-sm btn-quiet" data-action="editRes" data-id="${r.id}" aria-label="Edit ${r.title}">${ic('edit', 16)}</button>${r.custom ? h`<button class="btn btn-sm btn-quiet" data-action="rmRes" data-id="${r.id}" aria-label="Delete ${r.title}">${ic('trash', 16)}</button>` : ''}</span></td></tr>`; })}</tbody></table></div>` };
   };
-  F.actions.togglePub = function (el) { A.togglePublish(el.dataset.id); };
 
   F.actions.invite = function () {
     U.formModal({ title: 'Invite a team member', lead: 'They get an email to set up their account.', cta: 'Send invite', fields: [
@@ -72,6 +86,17 @@
     spacing: [['normal', 'Default'], ['relaxed', 'Relaxed']]
   };
   F.actions.a11y = function (el) { S.a11y.set(el.dataset.k, el.dataset.v); };
+  /* Dec 1 review: portal appearance. Light is the default; saved on this device only (folio.portal.theme), applied by portal/intro.js. */
+  var THEMES = [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match my device']];
+  function portalTheme() { try { return localStorage.getItem('folio.portal.theme') || 'light'; } catch (e) { return 'light'; } }
+  F.actions.portalTheme = function (el) {
+    var t = el.dataset.v, r = document.documentElement;
+    try { localStorage.setItem('folio.portal.theme', t); } catch (e) {}
+    if (t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
+    F.rerender(false);
+  };
+  /* Demo figure for Insights: how many patients the program can follow. Not a real clinic number. */
+  F.actions.progCap = function (el) { A.program({ capacity: +el.value }); U.toast('Saved'); };
   F.actions.timeout = function (el) { A.program({ timeout: +el.value }); U.toast('Saved'); };
   F.actions.notify = function (el) { var o = {}; o[el.dataset.k] = el.checked; A.program(o); };
   F.actions.exportAll = function () { F.download('folio-roster.csv', [['Name', 'Folio ID', 'Age', 'Level', 'Status']].concat(S.get().patients.map(function (p) { return [sel.full(p), p.folioId, p.age, p.level, sel.status(p)]; }))); };
@@ -102,13 +127,15 @@
         <p class="small muted account-note">Log out goes back to the sign-in screen and shows the welcome card again, so the demo can start over. Patient data stays. To put the patients back to the start, use Reset demo data below.</p>
       </section>
       <div class="settings-grid">
-        <section class="sec"><h2>Accessibility</h2><p class="small muted">Text scales everywhere. Reduce motion removes sliding and lifting.</p><div class="setting setting-tsl"><div><b id="lb-text">Text size</b><p>Drag to make text larger everywhere on this device.</p></div>${U.textSlider({ id: 'tsl-portal', label: 'Text size' })}</div>${seg('contrast', 'Contrast')}${seg('motion', 'Motion')}${seg('spacing', 'Text spacing')}</section>
-        <section class="sec"><h2>Notifications</h2>${sw('n_ready', 'Patient ready to advance', 'When a patient reaches the skills needed.')}${sw('n_attn', 'Needs attention', 'When no visit note has been added for a while.')}${sw('n_tap', 'Card tapped', 'Each time a card opens a profile.')}</section>
+        <section class="sec"><h2>Accessibility</h2><p class="small muted">Text scales everywhere. Reduce motion removes sliding and lifting.</p><div class="setting setting-tsl"><div><b id="lb-text">Text size</b><p>Drag to make text larger everywhere on this device.</p></div>${U.textSlider({ id: 'tsl-portal', label: 'Text size' })}</div>${seg('contrast', 'Contrast')}${seg('motion', 'Motion')}${seg('spacing', 'Text spacing')}
+          <div class="setting"><div><b id="lb-theme">Appearance</b><p>Light is the default for the portal.</p></div><div class="seg" role="group" aria-labelledby="lb-theme">${THEMES.map(function (o) { return h`<button data-action="portalTheme" data-v="${o[0]}" aria-pressed="${String(portalTheme() === o[0])}">${o[1]}</button>`; })}</div></div></section>
+        <section class="sec"><h2>Notifications</h2>${sw('n_ready', 'Patient ready to advance', 'When a patient reaches the skills needed.')}${sw('n_tap', 'Card tapped', 'Each time a card opens a profile.')}</section>
         <section class="sec"><h2>Privacy and compliance</h2>
           <div class="setting"><div><label for="to" style="margin:0">Card session timeout</label><p>How long a tap-opened profile stays open.</p></div><select id="to" style="width:auto" data-change="timeout">${[5, 10, 15, 30].map(function (n) { return h`<option value="${n}" ${n === (cfg.timeout || 10) ? 'selected' : ''}>${n} minutes</option>`; })}</select></div>
           <ul class="card-list" style="margin-top:.5rem">${checks.map(function (c) { return h`<li>${ic('check', 18)}<span>${c}</span></li>`; })}</ul>
           <p class="small muted">Prototype checklist. Not legal advice. A real deployment needs a privacy review under the rules that apply to the hospital.</p></section>
-        <section class="sec"><h2>Clinic</h2><dl class="kv"><dt>Hospital</dt><dd>${st.org}</dd><dt>Team</dt><dd>${st.team}</dd><dt>Condition package</dt><dd>Type 1 diabetes</dd></dl></section>
+        <section class="sec"><h2>Clinic</h2><dl class="kv"><dt>Hospital</dt><dd>${st.org}</dd><dt>Team</dt><dd>${st.team}</dd><dt>Condition package</dt><dd>Type 1 diabetes</dd></dl>
+          <div class="setting"><div><label for="cap" style="margin:0">Program capacity</label><p>How many patients the program can follow. Demo figure, used on Insights.</p></div><select id="cap" style="width:auto" data-change="progCap">${[20, 30, 40, 60, 80].map(function (n) { return h`<option value="${n}" ${n === F.Pages.capacity() ? 'selected' : ''}>${n} patients</option>`; })}</select></div></section>
         ${syncSec()}
         <section class="sec"><h2>Data</h2><p class="small muted">${F.Sync && F.Sync.enabled ? 'Reset demo data puts patients, notes, cards and the access log back to the starting demo on every device in this workspace. You stay signed in.' : 'Reset demo data puts patients, notes, cards and the access log back to the starting demo on this device. You stay signed in.'}</p><div class="row wrap"><button class="btn" data-action="exportAll">Export roster (CSV)</button><button class="btn btn-danger" data-action="resetDemo">Reset demo data</button></div></section>
       </div>` };

@@ -1,0 +1,7 @@
+/* Approve a care team before they see your profile (approve.js). Uses the app's sheet and buttons. */
+.apr { display: flex; flex-direction: column; gap: 14px; padding: 4px 4px 8px; text-align: center; }
+.apr-ic { width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--info-bg); color: var(--info-fg); }
+.apr h2 { font: 600 1.4rem/1.2 var(--font-display); margin: 0; }
+.apr p { margin: 0; color: var(--ink2, inherit); font-size: .98rem; line-height: 1.45; }
+.apr-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.apr-acts .ios-btn { min-height: 52px; }

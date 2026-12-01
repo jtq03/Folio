@@ -387,7 +387,15 @@ window.Folio = window.Folio || {};
     { id: 'r19', title: 'Sex, relationships and diabetes', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'support', review: true,
       body: 'Sex is physical activity, so it can lower your blood sugar. Keep fast sugar close by. If you wear a pump, ask your care team what to do with it. Birth control and safer sex are normal questions to ask your care team, and they will not judge. Condoms also protect against infections.' },
     { id: 'r20', title: 'Planning for pregnancy one day', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'know', review: true,
-      body: 'If you might want children one day, planning ahead matters with type 1 diabetes. Blood sugar before and early in pregnancy affects the baby, so care teams plan it with you first. Until then, use birth control that works for you. You can ask your care team about this at any age, even years ahead.' }
+      body: 'If you might want children one day, planning ahead matters with type 1 diabetes. Blood sugar before and early in pregnancy affects the baby, so care teams plan it with you first. Until then, use birth control that works for you. You can ask your care team about this at any age, even years ahead.' },
+    /* Dec 1 review: placeholder items so every kind has something to open (proof of concept). Plain and generic on purpose.
+       A Video plays r.video when a clinician adds a link in the portal (YouTube or MP4); until then the app shows "Video coming soon". */
+    { id: 'r21', title: 'Your first visit at an adult clinic', kind: 'Video', mins: '3 min', tags: ['Visits'], skill: 'run',
+      body: 'See what a visit at an adult clinic can look like, from checking in to the end of the appointment. Notice who talks and who asks the questions. Think about one thing you want to say yourself next time.' },
+    { id: 'r22', title: 'Your weekly care check', kind: 'Checklist', mins: '2 min', tags: ['Learn', 'Visits'], skill: 'run',
+      body: 'Check you have enough supplies for the week. Look at what is coming up in Folio. Tick off one Run my care task. Write down any question for your next visit.' },
+    { id: 'r23', title: 'Telling a new friend about your diabetes', kind: 'Guide', mins: '3 min read', tags: ['Speaking up'], skill: 'support',
+      body: 'You choose who to tell and how much to share. A short version is enough: what diabetes is, what a low can look like and how they can help. Some people practise it once with family first. It gets easier each time you say it.' }
   ];
 
   /* ---------- v5 readiness check: 15 diabetes questions, 3 per Folio skill ----------
@@ -762,8 +770,14 @@ window.Folio = window.Folio || {};
     ]
   };
 
+  /* Dec 1 review: most demo patients have a visit booked, a few have none, so the portal's "No visit booked" view has
+     something to show. Dates are relative to today (local time) so the demo never goes stale. [days ahead, time] */
+  var SEED_VISITS = { p1: [8, '10:00'], p3: [3, '09:00'], p6: [6, '14:30'], p7: [13, '11:00'], p9: [10, '15:00'], p10: [20, '09:30'], p11: [2, '09:30'] };
+  function aheadIso(n, hm) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T' + hm; }
   /* Fill in plain defaults so every patient has something to show in every view. */
   F.SEED.patients.forEach(function (p) {
+    var sv = SEED_VISITS[p.id];
+    if (sv) p.nextVisit = Object.assign({ where: "Sample Children's Hospital, diabetes clinic", note: '' }, p.nextVisit || {}, { iso: aheadIso(sv[0], sv[1]) });
     (p.checks || []).forEach(function (c) { if (!c.skills) c.skills = F.checkSkills(c.answers); });
     if (!p.contacts.length) p.contacts = [{ id: 'c' + p.id, name: 'Parent or guardian', rel: 'Primary contact', phone: '(555) 010-0000', visible: true }];
     if (!p.careTeam.length) p.careTeam = [{ id: 't' + p.id, name: 'Dr. A. Okafor', role: 'Paediatrician', phone: '(555) 010-3000' }];

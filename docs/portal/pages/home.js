@@ -1,4 +1,4 @@
-/* Home: quick view of the roster, who needs attention, who is ready to advance. */
+/* Home: quick view of the roster, who is ready to advance, who has no visit booked. */
 (function (F) {
   var h = F.UI.h, ic = F.UI.ic, S = F.Store, sel = S.sel, U = F.UI;
   F.Pages = F.Pages || {};
@@ -35,18 +35,25 @@
       <p class="small muted" style="margin:.75rem 0 0">${coord ? 'Eli T. is enrolled and still needs a card.' : 'Maya R. is a sample patient. Reset the demo data in Settings any time.'}</p></section>`;
   }
 
+  /* "Where patients are": ten steps, one per level, with the patient count on each. Used on Home, Levels and skills,
+     and Insights. Each step links to the Patients list for that level and names who is there (text equivalent). */
+  F.Pages.stairs = function (pts) {
+    var counts = F.LEVELS.map(function (l) { return pts.filter(function (p) { return p.level === l.n; }).length; });
+    return h`<ol class="stairs stairs-live" aria-label="Patients by level">${F.LEVELS.map(function (l, i) { var who = pts.filter(function (p) { return p.level === l.n; }).map(sel.full);
+      return h`<li style="--h:${26 + l.n * 7}%;--n:${l.n}"><a href="#/patients?lv=${l.n}" aria-label="Level ${l.n}, ${l.name}: ${who.length} patient${who.length === 1 ? '' : 's'}${who.length ? '. ' + who.join(', ') : ''}">${counts[i] ? h`<b class="cnt">${counts[i]}</b>` : ''}<span>${l.n}</span>${who.length ? h`<em class="stair-tip" aria-hidden="true">${who.join(', ')}</em>` : ''}</a></li>`; })}</ol>`;
+  };
+
   F.Pages.home = function () {
     var st = S.get(), pts = st.patients, me = sel.me();
     var handoffs = pts.filter(function (p) { return p.notes.some(function (n) { return n.kind === 'Handoff note' && n.shared && !n.draft; }); }).length;
     var nocard = pts.filter(function (p) { return !p.card || p.card.status === 'unassigned'; }), coord = me.role === 'Coordinator';
-    var attn = pts.filter(function (p) { return sel.status(p) === 'attention'; });
+    /* Dec 1 review: "Needs attention" is gone. Its place goes to patients with no upcoming visit booked. */
+    var novisit = pts.filter(function (p) { return !p.transferred && !sel.nextVisit(p); }).sort(function (a, b) { return sel.lastVisit(a) < sel.lastVisit(b) ? -1 : sel.lastVisit(a) > sel.lastVisit(b) ? 1 : 0; });
     var ready = pts.filter(function (p) { return sel.status(p) === 'ready'; });
     var avg = (pts.reduce(function (a, p) { return a + p.level; }, 0) / pts.length).toFixed(1);
     var hr = new Date().getHours(), greet = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
-    var counts = F.LEVELS.map(function (l) { return pts.filter(function (p) { return p.level === l.n; }).length; });
-    var sub = ready.length ? (ready.length === 1 ? '1 patient is ready to advance.' : ready.length + ' patients are ready to advance.') + (attn.length ? ' ' + attn.length + ' could use a check-in.' : '') : attn.length ? attn.length + ' patients could use a check-in today.' : 'Everyone is on track. A calm day on the roster.';
-    var stairs = h`<ol class="stairs stairs-live" aria-label="Patients by level">${F.LEVELS.map(function (l, i) { var who = pts.filter(function (p) { return p.level === l.n; }).map(sel.full);
-      return h`<li style="--h:${26 + l.n * 7}%;--n:${l.n}"><a href="#/patients?lv=${l.n}" aria-label="Level ${l.n}, ${l.name}: ${who.length} patient${who.length === 1 ? '' : 's'}${who.length ? '. ' + who.join(', ') : ''}">${counts[i] ? h`<b class="cnt">${counts[i]}</b>` : ''}<span>${l.n}</span>${who.length ? h`<em class="stair-tip" aria-hidden="true">${who.join(', ')}</em>` : ''}</a></li>`; })}</ol>`;
+    var sub = ready.length ? (ready.length === 1 ? '1 patient is ready to advance.' : ready.length + ' patients are ready to advance.') : 'Everyone is on track. A calm day on the roster.';
+    var stairs = F.Pages.stairs(pts);
 
     var feed = [];
     pts.forEach(function (p) {
@@ -62,14 +69,14 @@
       ${welcomeCard(me)}
       <div class="stats">
         <a class="stat" href="#/patients" data-rise style="--d:1">${U.tile('users', 1)}<b data-count="${pts.length}">${pts.length}</b><span>Patients enrolled</span></a>
-        <a class="stat attn" href="#/patients?f=attention" data-rise style="--d:2">${U.tile('bell', 5)}<b data-count="${attn.length}">${attn.length}</b><span>Need attention</span></a>
+        <a class="stat" href="#/patients?f=novisit" data-rise style="--d:2">${U.tile('calendar', 5)}<b data-count="${novisit.length}">${novisit.length}</b><span>No visit booked</span></a>
         <a class="stat" href="#/patients?f=ready" data-rise style="--d:3">${U.tile('check', 4)}<b data-count="${ready.length}">${ready.length}</b><span>Ready to advance</span></a>
         ${coord ? h`<a class="stat" href="#/cards" data-rise style="--d:4">${U.tile('card', 3)}<b data-count="${nocard.length}">${nocard.length}</b><span>Cards to hand out</span></a>` : h`<a class="stat" href="#/insights" data-rise style="--d:4">${U.tile('log', 3)}<b data-count="${handoffs}">${handoffs}</b><span>Handoffs shared</span></a>`}
       </div>
       <div class="grid2">
-        <section class="sec" data-rise style="--d:5" aria-labelledby="h-attn">
-          <div class="sec-head"><h2 id="h-attn">Needs attention</h2><a class="small" href="#/patients?f=attention">See all</a></div>
-          ${attn.length ? h`<ul class="card-list">${attn.map(function (p) { return h`<li>${U.avatar(p)}<div class="grow"><a class="title" href="#/patients/${p.id}">${sel.full(p)}</a><div class="small muted">${p.attentionReason}</div></div><a class="btn btn-sm" href="#/patients/${p.id}">Open</a></li>`; })}</ul>` : U.empty('Everyone is on track', 'Nothing needs a check-in right now.')}
+        <section class="sec" data-rise style="--d:5" aria-labelledby="h-novisit">
+          <div class="sec-head"><h2 id="h-novisit">No visit booked</h2><a class="small" href="#/patients?f=novisit">See all</a></div>
+          ${novisit.length ? h`<ul class="card-list">${novisit.slice(0, 5).map(function (p) { var lv = sel.lastVisit(p); return h`<li>${U.avatar(p)}<div class="grow"><a class="title" href="#/patients/${p.id}">${sel.full(p)}</a><div class="small muted">Last visit ${lv ? U.fmtFull(lv) : 'not recorded'}</div></div><a class="btn btn-sm" href="#/patients/${p.id}">Open</a></li>`; })}</ul>${novisit.length > 5 ? h`<p class="small muted" style="margin:.5rem 0 0">And ${novisit.length - 5} more.</p>` : ''}` : U.empty('Every patient has a visit booked', 'New enrolments show up here until a visit is booked.')}
         </section>
         ${coord ? h`<section class="sec" data-rise style="--d:6" aria-labelledby="h-cards">
           <div class="sec-head"><h2 id="h-cards">Cards to hand out</h2><a class="small" href="#/cards">Cards</a></div>

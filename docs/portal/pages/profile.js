@@ -95,11 +95,6 @@
       <div class="stack">
         <section class="sec"><div class="sec-head"><h2>How to work with ${p.first}</h2><button class="btn btn-sm" data-action="addWorkWith" data-pid="${p.id}">${ic('plus', 16)} Add</button></div>
           ${p.howToWork.map(function (w) { return h`<div class="note ${w.by.indexOf('Patient') === 0 ? 'patient' : 'peds'}"><div class="meta"><b>${w.by}</b><span class="muted">${w.date}</span></div>${w.text}</div>`; })}
-        </section>
-        <section class="sec"><div class="sec-head"><h2>Where ${p.first} may need support in a visit</h2><button class="btn btn-sm" data-action="editSupport" data-pid="${p.id}">${ic('plus', 16)} Add</button></div>
-          <p class="small muted">Shows above the fold in the adult view.</p>
-          ${(p.supportThisVisit || []).map(function (x) { return h`<div class="note peds"><div class="meta"><b>${x.label}</b><span class="muted">${x.by || ''}${x.date ? ' · ' + x.date : ''}</span><button class="btn btn-sm btn-quiet" data-action="editSupport" data-pid="${p.id}" data-id="${x.id}" aria-label="Edit ${x.label}">${ic('edit', 16)}</button><button class="btn btn-sm btn-quiet" data-action="removeItem" data-list="supportThisVisit" data-pid="${p.id}" data-id="${x.id}" aria-label="Remove ${x.label}">${ic('trash', 16)}</button></div>${x.text}</div>`; })}
-          ${(p.supportThisVisit || []).length ? '' : U.empty('Nothing added', 'Add how a new clinician can help ' + p.first + ' in a visit.')}
           <div class="row between wrap" style="margin-top:.75rem"><span><b>Big decisions:</b> ${p.decisionSupport ? 'with help from ' + p.decisionSupport.name + (p.decisionSupport.rel ? ', ' + p.decisionSupport.rel.toLowerCase() : '') : 'on their own'}</span><button class="btn btn-sm" data-action="editDecision" data-pid="${p.id}">${ic('edit', 16)} Edit</button></div>
         </section>
         <section class="sec"><div class="eyebrow">Level ${p.level} of 10 · ${L.name}</div>
@@ -174,7 +169,7 @@
       <a class="crumb" href="#/patients">${ic('back', 16)} All patients</a>
       <section class="hero" data-rise><span class="tape" aria-hidden="true"></span>
         <div class="hero-av">${U.avatar(p, 112)}</div>
-        <div class="grow"><div class="eyebrow">Folio ID ${sel.fid(p.folioId)}${F.Pages.cardId(p) ? h` · Card ${F.Pages.cardId(p)}${F.Pages.shapeName(p) ? ' (' + F.Pages.shapeName(p).toLowerCase() + ')' : ''}` : ''}</div><h1>${sel.full(p)}</h1><div class="facts"><span>Age ${p.age}</span>${U.pill(p.condition, 'blue')}${U.statusPill(p)}${p.attention && p.attentionReason ? h`<span class="small">${p.attentionReason}</span>` : ''}<span class="muted">Level ${p.level} · ${sel.level(p.level).name}</span></div></div>
+        <div class="grow"><div class="eyebrow">Folio ID ${sel.fid(p.folioId)}${F.Pages.cardId(p) ? h` · Card ${F.Pages.cardId(p)}` : ''}</div><h1>${sel.full(p)}</h1><div class="facts"><span>Age ${p.age}</span>${U.pill(p.condition, 'blue')}${U.statusPill(p)}<span class="muted">Level ${p.level} · ${sel.level(p.level).name}</span></div></div>
         <div class="row wrap"><button class="btn" data-action="editPatient" data-pid="${p.id}">${ic('edit', 16)} Edit info</button><a class="btn btn-primary" href="#/visit/${p.id}">${ic('visit', 16)} Start visit</a></div>
       </section>
       <div class="subtabs" role="tablist" aria-label="Patient sections">${tabs.map(function (t) { return h`<button role="tab" aria-selected="${String(F.ui.pt === t[0])}" data-action="ptab" data-v="${t[0]}">${t[1]}</button>`; })}</div>

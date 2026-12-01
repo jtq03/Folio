@@ -3,9 +3,9 @@
    (a cold launch or a killed app goes straight to Home, signed in), and a clear Log out must bring the welcome back.
 
    Remembered per device, in localStorage only (sessionStorage is wiped every time iOS closes the app):
-   - folio.app.setup   'teen' | 'parent'   the role picked in the welcome, and the signed-in flag
+   - folio.app.setup   'teen'   the signed-in flag ('parent' from an older build counts as not set up)
    - folio.app.pid     the teen this phone is signed in as
-   - folio.app.child   the teen a parent connected to
+   - folio.app.child   left over from the removed parent view, cleared on log out
    - folio.app.flow    setup still in progress (step, answers), so a closed app resumes where it stopped
    - folio.proto.v2    the shared demo data (nickname, readiness checks, goals live on the patient)
    - folio.a11y.v1     display settings and the progress style
@@ -23,7 +23,6 @@
   function signedIn() {
     var m = get(K.setup), sel = F.Store.sel;
     if (m === 'teen') return sel.patient(get(K.pid)) ? 'teen' : '';
-    if (m === 'parent') return sel.patient(get(K.child)) ? 'parent' : '';
     return '';
   }
 
@@ -38,7 +37,7 @@
 
   /* Forget this device's setup. Returns the teen that was signed in, if any. */
   function clear() {
-    var mode = get(K.setup), pid = mode === 'parent' ? null : get(K.pid), flow = null;
+    var mode = get(K.setup), pid = mode === 'teen' ? get(K.pid) : null, flow = null;
     try { flow = JSON.parse(get(K.flow) || 'null'); } catch (e) {}
     var who = [];
     if (pid) who.push(pid);

@@ -159,12 +159,28 @@
     /* Skills at or below the current level that are not on their own yet */
     stillBuilding: function (p) { return F.ALL_SKILLS.filter(function (s) { return s.level <= p.level && p.skills[s.id] !== 'own'; }); },
     me: function () { return state.team.filter(function (u) { return u.id === state.me; })[0]; },
+    /* Dec 1 review: "Needs attention" is gone (no agreed definition). A patient is Ready to advance or On track
+       (or Transferred). p.attention and p.attentionReason stay in the data but no longer set a status. */
     status: function (p) {
       if (p.transferred) return 'transferred';
-      if (p.attention) return 'attention';
       if (p.level < 10 && sel.ownCount(p) >= sel.need(p)) return 'ready';
       if (p.level === 10 && sel.ownCount(p) === F.skillsOfLevel(10).length) return 'ready';
       return 'track';
+    },
+    /* Next visit still to come, as the stored ISO string (p.nextVisit.iso, set in the patient app), or ''. */
+    nextVisit: function (p) {
+      var iso = p && p.nextVisit && p.nextVisit.iso; if (!iso) return '';
+      return String(iso).slice(0, 10) >= today() ? iso : '';
+    },
+    /* Last visit date (YYYY-MM-DD): the newest of the last level sign-off, the newest care-team visit note
+       (Visit takeaway, written in Visit mode), and a booked visit whose date has passed. '' if none. */
+    lastVisit: function (p) {
+      if (!p) return '';
+      var d = (p.levelSignoff && p.levelSignoff.date) || '';
+      (p.notes || []).forEach(function (n) { if (n.kind === 'Visit takeaway' && n.role !== 'adult' && n.date > d) d = n.date; });
+      var nv = p.nextVisit && p.nextVisit.iso ? String(p.nextVisit.iso).slice(0, 10) : '';
+      if (nv && nv < today() && nv > d) d = nv;
+      return d;
     },
     /* Medication list is "May be out of date" when never confirmed or confirmed over 90 days ago (TODO open question: threshold) */
     medsStale: function (p) {
@@ -287,7 +303,10 @@
     setRole: function (id, role) { commit(function (s) { s.team.filter(function (u) { return u.id === id; })[0].role = role; }); },
     setActive: function (id, v) { commit(function (s) { var u = s.team.filter(function (x) { return x.id === id; })[0]; u.active = v; if (v) u.invited = false; }); },
     program: function (f) { commit(function (s) { Object.assign(s.program, f); }); },
-    addResource: function (r) { commit(function (s) { r.id = uid('r'); r.published = true; s.resources.push(r); }); },
+    /* custom: true marks a resource the clinic added itself. Only those can be deleted; built-in Folio guides can only be unpublished. */
+    addResource: function (r) { commit(function (s) { r.id = uid('r'); r.published = true; r.custom = true; s.resources.push(r); }); },
+    /* Edit a resource in place (title, kind, mins, tags, body, video) */
+    updateResource: function (id, f) { commit(function (s) { var r = s.resources.filter(function (x) { return x.id === id; })[0]; if (r) Object.assign(r, f); }); },
     togglePublish: function (id) { commit(function (s) { var r = s.resources.filter(function (x) { return x.id === id; })[0]; r.published = !r.published; }); },
     /* v2 research actions */
     editMed: function (pid, item) {
@@ -326,7 +345,7 @@
         p.lastNote = today();
       });
     },
-    removeResource: function (id) { commit(function (s) { s.resources = s.resources.filter(function (x) { return x.id !== id; }); }); },
+    removeResource: function (id) { commit(function (s) { s.resources = s.resources.filter(function (x) { return x.id !== id || !x.custom; }); }); },
     /* v3 first-run actions */
     setMe: function (id) { commit(function (s) { if (s.team.some(function (u) { return u.id === id; })) s.me = id; }); },
     /* The teen's own view of each skill, from setup. Shown to the care team as a talking point. It never changes the level. */

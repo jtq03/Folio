@@ -270,3 +270,15 @@ h1:focus-visible, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, [tabindex="-
 .ios-s3 ol { margin: 0; padding-left: 1.25rem; display: grid; gap: 6px; line-height: 1.45; }
 .ios-s3 .vis-chip { justify-self: start; }
 .s3-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+/* Dec 1 review: resource video (YouTube nocookie embed, MP4, or a "coming soon" block) and checklist rows */
+.rs-video { margin: 0 16px; border-radius: var(--radius-row, 20px); overflow: hidden; aspect-ratio: 16 / 9; background: var(--green-900); }
+.rs-video iframe, .rs-video video { display: block; width: 100%; height: 100%; border: 0; background: var(--green-900); }
+.rs-video-soon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px; text-align: center; color: var(--beige-50); }
+.rs-video-soon b { font: 600 1.05rem/1.3 var(--font-ui); }
+.rs-video-soon small { font-size: .88rem; line-height: 1.4; max-width: 30ch; opacity: .9; }
+.rs-video-soon .ios-btn { margin-top: 6px; }
+.rs-play { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--beige-50); color: var(--green-900); }
+.rs-check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.rs-check li { display: flex; gap: 10px; align-items: flex-start; font-size: 1.0625rem; line-height: 1.5; }
+.rs-check li svg { flex: none; margin-top: 4px; }

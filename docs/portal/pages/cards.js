@@ -11,7 +11,7 @@
   /* Issue card sheet: pick the shape first, then issue. The pick stays in the sheet until Issue card saves it. */
   F.actions.cardIssue = function (el) {
     var p = sel.patient(el.dataset.pid);
-    var dlg = U.modal(h`<h2>Issue a card to ${p.first}?</h2><p class="muted">A new unguessable link is created for the card. Hand it to ${p.first} at the visit.</p>
+    var dlg = U.modal(h`<h2>Issue a card to ${p.first}?</h2><p class="muted">A new unguessable link is created for the card. Cards are printed and sent to your clinic, not to ${p.first}'s home. Hand it over at a visit.</p>
       ${picker(p, 'issue')}<div class="mform-actions"><button class="btn btn-quiet" data-close>Cancel</button><button class="btn btn-primary" data-issue-go>Issue card</button></div>`, { label: 'Issue a card to ' + p.first });
     dlg.querySelector('[data-issue-go]').addEventListener('click', function () {
       var on = dlg.querySelector('.shape-pick [aria-checked="true"]'), shape = F.cardShape(on && on.dataset.shape);
@@ -48,7 +48,7 @@
   F.actions.cardOn = function (el) { A.reactivateCard(el.dataset.pid); U.toast('Card reactivated'); };
   F.actions.cardCopy = function (el) {
     var p = sel.patient(el.dataset.pid), url = F.cardUrl(p.card.token);
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { U.toast('Tap link copied'); }, function () { U.modal(h`<h2>Tap link</h2><input type="text" readonly value="${url}" onfocus="this.select()"><div class="mform-actions"><button class="btn btn-primary" data-close>Done</button></div>`); });
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { U.toast('Link copied'); }, function () { U.modal(h`<h2>Tap link</h2><input type="text" readonly value="${url}" onfocus="this.select()"><div class="mform-actions"><button class="btn btn-primary" data-close>Done</button></div>`); });
   };
 
   /* Shape icons (24 grid, 1.8 stroke). Tag is a tall luggage tag with a hole and string loop; ID card is a landscape
@@ -73,12 +73,9 @@
     if (p.card && p.card.status === 'unassigned') return h`<span class="muted">Not issued</span>`;
     return h`${id ? h`<b class="nowrap">${id}</b>` : ''}${picker(p, 'row')}`;
   }
-  function pilot(pts) {
-    var tagged = pts.filter(function (p) { return F.Pages.cardId(p); }).sort(function (a, b) { return F.Pages.cardId(a) < F.Pages.cardId(b) ? -1 : 1; });
-    if (!tagged.length) return '';
-    return h`<section class="sec pilot-tags" aria-labelledby="h-pilot"><div class="sec-head"><h2 id="h-pilot">Pilot tags</h2><span class="small muted">${tagged.length} physical tag${tagged.length === 1 ? '' : 's'} in the pilot</span></div>
-      <ul class="pilot-list">${tagged.map(function (p) { return h`<li>${glyph(p.card && p.card.shape)}<div class="grow"><b>${F.Pages.cardId(p)}</b> <span class="muted">${shapeName(p)}</span><div><a href="#/patients/${p.id}">${sel.full(p)}</a></div></div></li>`; })}</ul></section>`;
-  }
+  /* Shared with Add patient (pages/add.js): the same shape picker and shape names */
+  F.Pages.cardPicker = picker;
+  F.Pages.cardGlyph = glyph;
 
   F.Pages.cards = function () {
     /* Priority: cards to hand out first, then turned-off cards, then active cards by most recent tap */
@@ -86,9 +83,9 @@
     var pts = S.get().patients.slice().sort(function (a, b) { return ORD[a.card.status] - ORD[b.card.status] || ((b.card.lastTap || '') < (a.card.lastTap || '') ? -1 : 1); }), active = pts.filter(function (p) { return p.card.status === 'active'; }).length, unassigned = pts.filter(function (p) { return p.card.status === 'unassigned'; }).length;
     return { title: 'Cards', html: h`
       ${F.Pages.head('Cards', h`Folio <em class="it">cards</em>`, 'Issue, assign, replace and turn off cards. Each card carries an unguessable link, never a patient name.')}
+      <p class="notice" style="margin-bottom:1rem">${ic('info')}<span>Cards are printed and sent to your clinic, not to the patient's home. Hand the card over at a visit.</span></p>
       <p class="shape-note small">${glyph('star', 18)}<span><b>Card shape:</b> pick Star, Heart, Cloud, Tag or ID card for each patient in the Card column, or when you issue a card. The shape changes the printed card and the card in the patient app. The QR code and link stay the same.</span></p>
       <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><span class="eyebrow">Active cards</span><b>${active}</b></div><div class="stat"><span class="eyebrow red">Not issued</span><b>${unassigned}</b></div><div class="stat"><span class="eyebrow">Last tap</span><b style="font-size:1.6rem">${U.fmt(S.get().access.filter(function (a) { return a.how.indexOf('Card') === 0; }).map(function (a) { return a.time; }).sort().pop())}</b></div></div>
-      ${pilot(pts)}
       <div class="table-wrap sec plain" style="padding:.5rem"><table class="data"><caption class="sr">Folio cards</caption>
       <thead><tr><th scope="col">Patient</th><th scope="col">Card</th><th scope="col">Status</th><th scope="col">Issued</th><th scope="col">Last tap</th><th scope="col">Actions</th></tr></thead>
       <tbody>${pts.map(function (p) { var c = p.card, st = ST[c.status]; return h`<tr>
@@ -98,6 +95,6 @@
         <td>${c.issued ? U.fmt(c.issued) : '-'}</td><td>${c.lastTap ? U.fmt(c.lastTap) : '-'}</td>
         <td><div class="row wrap gap-s">${c.status === 'unassigned' ? h`<button class="btn btn-sm btn-primary" data-action="cardIssue" data-pid="${p.id}">Issue card</button>` : h`
           <button class="btn btn-sm" data-action="cardPreview" data-pid="${p.id}">Preview</button>
-          ${c.status === 'active' ? h`<a class="btn btn-sm" href="${F.cardUrl(c.token)}" target="_blank" rel="noopener">Open tap view ${ic('ext', 14)}</a><button class="btn btn-sm btn-quiet" data-action="cardCopy" data-pid="${p.id}">Copy link</button><button class="btn btn-sm btn-quiet" data-action="cardReplace" data-pid="${p.id}">Replace</button><button class="btn btn-sm btn-quiet" data-action="cardOff" data-pid="${p.id}">Deactivate</button>` : h`<button class="btn btn-sm" data-action="cardOn" data-pid="${p.id}">Reactivate</button><button class="btn btn-sm btn-quiet" data-action="cardReplace" data-pid="${p.id}">Replace</button>`}`}</div></td></tr>`; })}</tbody></table></div>` };
+          ${c.status === 'active' ? h`<a class="btn btn-sm" href="${F.cardUrl(c.token)}" target="_blank" rel="noopener">Open tap view ${ic('ext', 14)}</a><button class="btn btn-sm btn-quiet btn-icon" data-action="cardCopy" data-pid="${p.id}" aria-label="Copy link" title="Copy link">${ic('copy', 16)}</button><button class="btn btn-sm btn-quiet" data-action="cardReplace" data-pid="${p.id}">Replace</button><button class="btn btn-sm btn-quiet" data-action="cardOff" data-pid="${p.id}">Deactivate</button>` : h`<button class="btn btn-sm" data-action="cardOn" data-pid="${p.id}">Reactivate</button><button class="btn btn-sm btn-quiet" data-action="cardReplace" data-pid="${p.id}">Replace</button>`}`}</div></td></tr>`; })}</tbody></table></div>` };
   };
 })(window.Folio);

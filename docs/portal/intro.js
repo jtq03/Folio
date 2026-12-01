@@ -6,6 +6,14 @@
    background (beige paper with grain), so nothing flashes. Transform and opacity only, through the Web Animations
    API, and every node and listener is removed at the end. Reduced motion gets a calm 500ms fade.
    API: FolioIntro.boot() (inline, once per page session), .play({force:true}) to replay, .skip(). */
+/* Dec 1 review: the portal opens in light mode, which the team found easier to read. Dark only when someone picks it in
+   Settings (Light, Dark or Match my device, saved per device as folio.portal.theme). Runs here in the head, before the
+   first paint and the intro, so nothing flashes. The teen app and adult view do not load this file. */
+(function () {
+  var t = 'light'; try { t = localStorage.getItem('folio.portal.theme') || 'light'; } catch (e) {}
+  var r = document.documentElement;
+  if (t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+})();
 (function () {
   var KEY = 'folio.portal.intro.v1';
   var NS = 'http://www.w3.org/2000/svg';

@@ -399,7 +399,10 @@
         if (fresh && pg.classList.contains('anim')) { sheetEl.setAttribute('data-rise', ''); sheetEl.style.setProperty('--d', '5'); }
       }
     }
-    if (sheetEl.parentNode !== body || body.lastElementChild !== sheetEl) body.appendChild(sheetEl);
+    /* Dec 1 review: in stickers mode the book sits at the top of Levels, in the slot app.js renders first */
+    var slot = body.querySelector('.fa-stk-slot');
+    if (slot) { if (sheetEl.parentNode !== slot) slot.appendChild(sheetEl); }
+    else if (sheetEl.parentNode !== body || body.lastElementChild !== sheetEl) body.appendChild(sheetEl);
     if (ss.fresh.length && !slapping && !overlayOpen()) {
       slapping = true;
       setTimeout(function () { slapNext(p.id); }, pg.classList.contains('anim') ? 900 : 250);

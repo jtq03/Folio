@@ -119,7 +119,7 @@
   };
   F.actions.shareResource = function (el) {
     var r = S.get().resources.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!r) return;
-    N.shareText({ title: r.title, text: r.title + '\n\n' + r.body + '\n\nFrom Folio' });
+    N.shareText({ title: r.title, text: r.title + '\n\n' + resBody(r) + '\n\nFrom Folio' });
   };
   F.actions.shareProfile = function () {
     var p = me(), own = sel.currentSkills(p).filter(function (s2) { return p.skills[s2.id] === 'own'; }).map(function (s2) { return s2.name; }), L = sel.level(p.level);
@@ -189,7 +189,6 @@
           <span class="ios-sr">Level ${p.level} of 10, ${L.name}.</span>
           ${stairs(p.level)}
           <p class="ios-cap">${youLine(p, L, own)}</p></section>`}
-        ${parentLine(p)}
         ${note && fresh ? noteBlock : ''}
         ${soon ? ticket(p) : ''}
         ${(p.goals || []).length ? goalsBlock(p) : nx && todo.length ? nextStep(p, todo) : ''}
@@ -198,7 +197,7 @@
         ${comingUp(p)}
         ${nx && rest.length ? h`<section class="ios-sec" data-rise style="--d:2" aria-labelledby="wk"><h2 class="ios-gh" id="wk">${tile(ic('levels', 18), 4, true)}<span>Also working toward Level ${nx.n}: ${nx.name}</span></h2>
           <div class="ios-list">${rest.map(function (s) { var i = sel.currentSkills(p).indexOf(s); return h`<a class="ios-row has-tile" href="#/resources/${(s.guide || SKILL_RES[s.area || s.id])}" data-key="sk-${s.id}" aria-label="${s.name}, ${F.SKILL_STATUS[p.skills[s.id]]}. Learn how">${tile(ic(SKILL_ICON[s.area || s.id], 22), (i % 5) + 1)}<span class="ios-rt"><b>${s.name}</b><small>${s.sub}</small>${status(p.skills[s.id])}</span>${CHEV}</a>`; })}</div>
-          <p class="ios-gf">Tap a skill to learn how. Your care team signs skills off with you in person.</p></section>` : nx && !todo.length ? h`<section class="ios-sec" data-rise style="--d:2"><div class="ios-list"><div class="ios-row has-tile">${tile(ic('check', 22), 4)}<span class="ios-rt"><b>All skills at this level on your own</b><small>Your care team signs off at your next visit.</small></span></div></div></section>` : ''}
+          </section>` : nx && !todo.length ? h`<section class="ios-sec" data-rise style="--d:2"><div class="ios-list"><div class="ios-row has-tile">${tile(ic('check', 22), 4)}<span class="ios-rt"><b>All skills at this level on your own</b><small>Your care team signs off at your next visit.</small></span></div></div></section>` : ''}
         ${note && !fresh ? noteBlock : ''}
         ${handoff ? h`<section data-rise style="--d:3" aria-label="Your handoff note"><article class="ios-sticky"><span class="ios-tape" aria-hidden="true"></span><div class="ios-eyebrow">Handoff note for your adult team · ${U.monthYear(handoff.date)}</div><p>${handoff.text}</p><p class="ios-cap">Written by ${handoff.author}</p>${seenBy(p, handoff)}</article></section>` : ''}
         ${pocket(p)}
@@ -212,13 +211,12 @@
   function nextStep(p, todo) {
     /* Skip skills the teen told setup they already do (their view, still checked by the care team) */
     var mine = (p.selfCheck && p.selfCheck.skills) || {}, learning = todo.filter(function (k) { return p.skills[k.id] === 'learning'; });
-    var s = learning.filter(function (k) { return mine[k.area] !== 'own'; })[0] || learning[0] || todo[0], st = p.skills[s.id], i = sel.currentSkills(p).indexOf(s), said = mine[s.area];
+    var s = learning.filter(function (k) { return mine[k.area] !== 'own'; })[0] || learning[0] || todo[0], st = p.skills[s.id], i = sel.currentSkills(p).indexOf(s);
     var r = (S.get().resources || []).filter(function (x) { return x.id === (s.guide || SKILL_RES[s.area || s.id]) && x.published !== false; })[0];
     return h`<section class="ios-sec" data-rise style="--d:2" aria-labelledby="ns-h"><h2 class="ios-gh" id="ns-h">${tile(xi('sparkle', 18), 4, true)}<span>Your next step</span></h2>
       <div class="ios-list ns-card"><div class="ios-row has-tile">${tile(ic(SKILL_ICON[s.area || s.id], 22), (i % 5) + 1)}<span class="ios-rt"><b>${s.name}</b><small>${s.sub}</small>${status(st)}</span></div>
         ${r ? h`<a class="ios-row has-tile" href="#/resources/${r.id}">${tile(ic('book', 22), 1)}<span class="ios-rt"><b>${r.title}</b><small>${r.kind} · ${r.mins}</small></span>${CHEV}</a>` : ''}</div>
-      ${said ? h`<p class="ios-gf">You said: ${said === 'own' ? 'I do it' : said === 'help' ? 'with help' : 'not yet'}. Your care team talks it through with you at your next visit.</p>` : ''}
-      ${st === 'learning' ? h`<div style="margin-top:14px"><button type="button" class="ios-btn" data-action="practise" data-sid="${s.id}">${xi('sparkle', 20)} I practised this</button><p class="ios-gf" style="text-align:center">Moves ${s.name.toLowerCase()} to With help${plantOn() ? ' and grows a leaf' : ''}. Your care team checks it with you.</p></div>` : h`<p class="ios-gf">You are doing this with help. Your care team checks it at your next visit.</p>`}</section>`;
+      ${st === 'learning' ? h`<div style="margin-top:14px"><button type="button" class="ios-btn" data-action="practise" data-sid="${s.id}">${xi('sparkle', 20)} I practised this</button></div>` : ''}</section>`;
   }
   /* ---------- v5: goals, the readiness check prompt and Coming up ---------- */
   function goalRes(q) { return q.res ? (S.get().resources || []).filter(function (x) { return x.id === q.res && x.published !== false; })[0] : null; }
@@ -273,13 +271,6 @@
       onSubmit: function (d) { A.setRefill(p.id, m.id, d.iso); var f = N.ics({ iso: d.iso + 'T09:00', where: '', note: 'Reorder ' + m.name }, null, p.id + '-rf-' + m.id, { summary: 'Reorder ' + m.name, alarms: ['-P7D', '-P1D'] }); if (f) N.openCalendar(f); U.toast('Refill date saved'); } });
   };
 
-  /* The teen always sees when a parent can see something (UK Children's Code, standard 11) */
-  var PV_WORDS = { level: 'your level and skills', tasks: 'your Run my care tasks', visit: 'your next visit' };
-  function parentLine(p) {
-    var on = F.PARENT_SHARE.filter(function (x) { return p.parentShare && p.parentShare[x.k]; });
-    if (!on.length) return '';
-    return h`<a class="ios-sec pv-line" href="#/about" data-rise style="--d:1">${ic('eye', 18)}<span>Your parent can see ${on.map(function (x) { return PV_WORDS[x.k]; }).join(', ')}. <u>Change</u></span></a>`;
-  }
   function pocket(p) {
     var c = p.card || {};
     if (c.status === 'unassigned' || !c.token) return h`<section class="ios-pocket" data-rise style="--d:4" aria-labelledby="pk"><div class="ios-eyebrow" id="pk">My Folio card</div>
@@ -293,24 +284,26 @@
   /* ---------- Levels ---------- */
   function levels() {
     var p = me(), L = sel.level(p.level), nx = p.level < 10 ? sel.level(p.level + 1) : null, own = sel.ownCount(p), li = '', mode = F.Plant ? F.Plant.mode() : 'bar';
-    var todo = sel.currentSkills(p).filter(function (s) { return p.skills[s.id] !== 'own'; }), done = sel.currentSkills(p).filter(function (s) { return p.skills[s.id] === 'own'; });
+    var cs = sel.currentSkills(p), todo = cs.filter(function (s) { return p.skills[s.id] !== 'own'; }), done = cs.filter(function (s) { return p.skills[s.id] === 'own'; });
     for (var i = 1; i <= 10; i++) li += '<li class="' + (i < p.level ? 'done' : i === p.level ? 'cur' : '') + '" style="--h:' + (30 + i * 14) + 'px;--n:' + i + '"><span>' + i + '</span>' + (i === p.level ? U.star(20).s : '') + '</li>';
     var skillRow = function (s) { var st = p.skills[s.id], k = sel.currentSkills(p).indexOf(s); return st !== 'own' ? h`<a class="ios-row has-tile" href="#/resources/${(s.guide || SKILL_RES[s.area || s.id])}" data-key="sk-${s.id}" aria-label="${s.name}, ${F.SKILL_STATUS[st]}. Learn how">${tile(ic(SKILL_ICON[s.area || s.id], 22), (k % 5) + 1)}<span class="ios-rt"><b>${s.name}</b><small>${s.sub}</small>${status(st)}</span>${stkChip(s, true)}${CHEV}</a>` : h`<div class="ios-row has-tile" data-key="sk-${s.id}">${tile(ic(SKILL_ICON[s.area || s.id], 22), (k % 5) + 1)}<span class="ios-rt"><b>${s.name}</b>${status(st)}</span>${stkChip(s)}</div>`; };
-    /* Priority order: the skills still to do, Run my care, what the next level unlocks, then progress art and the full list */
+    /* Priority order: (stickers mode: the sticker book, placed in the slot by fun-home.js), the skills still to do,
+       Run my care, what the next level unlocks, progress art, Already on your own, then the full list (Dec 1 review) */
     return { title: 'Levels', navTitle: 'Level ' + p.level, html: h`
       ${large(h`Level ${p.level}: <em>${L.name}</em>`, nx ? 'Here is what gets you to Level ' + nx.n + '.' : 'You are at the top level.')}
       <div class="ios-body">
+        ${mode === 'stickers' ? h`<div class="fa-stk-slot" data-key="fa-stk-slot"></div>` : ''}
         <section class="ios-sec" data-rise style="--d:1" aria-labelledby="sk"><h2 class="ios-gh" id="sk">${tile(ic('check', 18), 4, true)}<span>${nx ? 'To reach Level ' + nx.n : 'Your skills'}</span></h2>
-          <div class="ios-meter" role="img" aria-label="${own} of 5 skills on your own">${[1, 2, 3, 4, 5].map(function (k) { return h`<i class="${k <= own ? 'on' : ''}"></i>`; })}</div>
+          <div class="ios-meter" role="img" aria-label="${own} of ${cs.length} skills on your own">${cs.map(function (x, k) { return h`<i class="${k < own ? 'on' : ''}"></i>`; })}</div>
           ${todo.length ? h`<div class="ios-list" style="margin-top:12px">${todo.map(skillRow)}</div>` : h`<div class="ios-list" style="margin-top:12px"><div class="ios-row has-tile">${tile(ic('check', 22), 4)}<span class="ios-rt"><b>All skills at this level on your own</b><small>Your care team signs off at your next visit.</small></span></div></div>`}
-          ${done.length && todo.length ? h`<h3 class="ios-gh" style="margin:16px 4px 8px"><span>Already on your own</span></h3><div class="ios-list">${done.map(skillRow)}</div>` : ''}
-          <p class="ios-gf">${own} of 5 on your own. Your care team signs skills off in person.</p>${legendApp()}</section>
+          </section>
         ${checkRow(p)}
         ${careSection(p)}
         ${nx ? h`<section class="ios-up" data-rise style="--d:3"><div class="ios-eyebrow">Up next · Level ${nx.n}</div><h3>${nx.name}</h3><p>${nx.you || nx.leads + '.'}</p><p style="margin-top:6px"><b>Unlocks:</b> ${nx.unlocks}</p></section>` : ''}
         ${mode === 'plant' ? h`<section class="ios-sec" data-rise style="--d:3"><div class="ios-list"><a class="ios-row has-tile" href="#/levels/plant">${tile(raw(F.Plant.svg(p.level, sel.leaves(p), 22, '')), 4)}<span class="ios-rt"><b>My plant</b><small>Level ${p.level} of 10 · ${sel.leaves(p)} new ${sel.leaves(p) === 1 ? 'leaf' : 'leaves'} since your last sign-off</small></span>${CHEV}</a></div></section>` : ''}
         ${mode === 'bar' ? h`<section class="ios-stairwrap" data-rise style="--d:3" aria-label="Your staircase"><span class="ios-tape" aria-hidden="true"></span><div class="ios-eyebrow">Your staircase</div>
           <ol class="ios-big-stairs" role="img" aria-label="Level ${p.level} of 10">${raw(li)}</ol><p class="ios-cap">${L.you || L.leads + '.'}</p></section>` : ''}
+        ${done.length && todo.length ? h`<section class="ios-sec" data-rise style="--d:4" aria-labelledby="ao-h"><h2 class="ios-gh" id="ao-h">${tile(ic('circlecheck', 18), 4, true)}<span>Already on your own</span></h2><div class="ios-list">${done.map(skillRow)}</div></section>` : ''}
         <section class="ios-sec" data-rise style="--d:4"><details class="lv-all"><summary class="ios-gh">${tile(ic('levels', 18), 3, true)}<span>See all 10 levels</span></summary>
           <div class="ios-list">${F.LEVELS.map(function (l) { return h`<div class="ios-row ${l.n === p.level ? 'cur' : ''}" ${l.n === p.level ? h`aria-current="step"` : ''}><span class="ios-lvn ${l.n < p.level ? 'done' : ''}" aria-hidden="true">${l.n}</span><span class="ios-rt"><b>${l.name}${l.n === p.level ? ' (you are here)' : ''}</b><small>${l.you || l.leads}</small></span>${l.n < p.level ? h`<span class="ios-done" aria-label="Done">${ic('check', 20)}</span>` : ''}</div>`; })}</div></details></section>
       </div>` };
@@ -320,8 +313,7 @@
     var c = p.checks || [], last = c.length ? c[c.length - 1] : null, g = (p.goals || []).length;
     return h`<section class="ios-sec" data-rise style="--d:2" aria-labelledby="ck-h"><h2 class="ios-gh" id="ck-h">${tile(ic('check', 18), 3, true)}<span>Readiness check</span></h2>
       <div class="ios-list">${last ? h`<a class="ios-row has-tile" href="#/levels/check">${tile(ic('levels', 22), 3)}<span class="ios-rt"><b>Where you are now</b><small>Last done ${U.fmt(last.date)} · ${g ? g + (g === 1 ? ' goal' : ' goals') : 'No goals picked yet'}</small></span>${CHEV}</a>` :
-        h`<button type="button" class="ios-row has-tile" data-action="openCheck">${tile(ic('levels', 22), 3)}<span class="ios-rt"><b>Where are you now?</b><small>${F.CHECK.length} quick questions about your diabetes care. Pick up to 3 goals at the end.</small></span>${CHEV}</button>`}</div>
-      <p class="ios-gf">Your view, for your care team to talk through with you. It never changes your level.</p></section>`;
+        h`<button type="button" class="ios-row has-tile" data-action="openCheck">${tile(ic('levels', 22), 3)}<span class="ios-rt"><b>Where are you now?</b><small>${F.CHECK.length} quick questions about your diabetes care. Pick up to 3 goals at the end.</small></span>${CHEV}</button>`}</div></section>`;
   }
   /* /levels/check: per-skill results, what changed, the answers behind each skill, goals and past checks */
   function checkPage() {
@@ -344,7 +336,6 @@
           <button type="button" class="ios-btn sec" data-action="openGoals" style="margin-top:12px">${(p.goals || []).length ? 'Change my goals' : 'Pick up to 3 goals'}</button></section>
         ${c.length > 1 ? h`<section class="ios-sec" data-rise style="--d:3" aria-labelledby="ckh-h"><h2 class="ios-gh" id="ckh-h">${tile(xi('calendar', 18), 1, true)}<span>Past checks</span></h2>
           <div class="ios-list">${c.slice().reverse().map(function (x) { var n = F.AREAS.filter(function (k) { return x.skills[k.id] === 'own'; }).length; return h`<div class="ios-row"><span class="ios-rt"><b>${U.fmtFull(x.date)}</b><small>${n} of 5 areas on your own, in your view</small></span></div>`; })}</div></section>` : ''}
-        <section class="ios-sec" data-rise style="--d:4"><p class="ios-gf">Folio's own questions, written for type 1 diabetes. They and the goal steps are drafts for a diabetes educator to review.</p></section>
       </div>` };
   }
 
@@ -371,7 +362,7 @@
     var p = me(), ui = F.ui; if (q.t && ui._rq !== q.t && TOPICS.indexOf(q.t) >= 0) ui.rt = q.t; ui._rq = q.t || '';
     var segIdx = Math.max(0, TOPICS.indexOf(ui.rt));
     var term = (ui.rq || '').trim().toLowerCase();
-    var list = S.get().resources.filter(function (r) { return r.published && (ui.rt === 'All' || r.tags.indexOf(ui.rt) >= 0) && (!term || (r.title + ' ' + r.kind + ' ' + r.body).toLowerCase().indexOf(term) >= 0); });
+    var list = S.get().resources.filter(function (r) { return r.published && (ui.rt === 'All' || r.tags.indexOf(ui.rt) >= 0) && (!term || (r.title + ' ' + r.kind + ' ' + resBody(r)).toLowerCase().indexOf(term) >= 0); });
     /* Priority: guides for the skills still being learned come first, in skill order */
     /* Level system v2: a guide ranks by the current level's skills that link to it (or share its area) */
     var rank = function (r) { var sts = sel.currentSkills(p).filter(function (k) { return k.guide === r.id || (r.skill && k.area === r.skill); }).map(function (k) { return p.skills[k.id]; }); return sts.indexOf('learning') >= 0 ? 0 : sts.indexOf('help') >= 0 ? 1 : 2; };
@@ -392,17 +383,49 @@
           <p class="ios-gf">Folio stores links, never health records. Swipe left or touch and hold a link for more.</p></section>
       </div>` };
   }
+  /* Dec 1 review: proof of concept, so nothing opens blank. A resource with no text (for example one added in the portal
+     without a body) gets a short generic placeholder for its kind. */
+  var RES_PLACEHOLDER = {
+    Checklist: 'Read each step. Tick off the ones you already do. Pick one to try this week. Bring any questions to your next visit.',
+    Video: 'Watch the video, then think about one thing you want to try. Write down any questions for your next visit.',
+    Worksheet: 'Fill this in while you feel fine. Keep your answers somewhere easy to find. Go through it with your care team at your next visit.',
+    Guide: 'This guide is being written. Your care team can tell you more about this topic at your next visit. Write down any questions so you remember them.'
+  };
+  function resBody(r) { var b = String(r.body || '').trim(); return b || RES_PLACEHOLDER[r.kind] || RES_PLACEHOLDER.Guide; }
+  /* A clinician's video link (portal): YouTube plays through the privacy-enhanced youtube-nocookie embed, MP4 in a plain player.
+     No link yet: a clear "coming soon" block, never a fake player. */
+  function videoSrc(url) {
+    var u; try { u = new URL(String(url || '').trim()); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol)) return null;
+    var host = u.hostname.replace(/^(www\.|m\.)/, ''), id = '';
+    if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com' || host === 'music.youtube.com') {
+      if (u.pathname === '/watch') id = u.searchParams.get('v') || '';
+      else { var m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/); if (m) id = m[1]; }
+    }
+    if (/^[\w-]{11}$/.test(id)) return { kind: 'yt', src: 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1&playsinline=1' };
+    if (/\.mp4$/i.test(u.pathname)) return { kind: 'mp4', src: u.href };
+    return { kind: 'link', src: u.href };
+  }
+  function videoBlock(r) {
+    var v = r.video ? videoSrc(r.video) : null;
+    if (v && v.kind === 'yt') return h`<div class="rs-video" data-rise style="--d:2"><iframe src="${v.src}" title="Video: ${r.title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+    if (v && v.kind === 'mp4') return h`<div class="rs-video" data-rise style="--d:2"><video controls playsinline preload="metadata" src="${v.src}" aria-label="Video: ${r.title}"></video></div>`;
+    if (v && v.kind === 'link') return h`<div class="rs-video rs-video-soon" data-rise style="--d:2"><span class="rs-play" aria-hidden="true">${xi('play', 28)}</span><b>Watch this video</b><a class="ios-btn sec sm" href="${v.src}" target="_blank" rel="noopener noreferrer">Open the video</a></div>`;
+    return h`<div class="rs-video rs-video-soon" data-rise style="--d:2"><span class="rs-play" aria-hidden="true">${xi('play', 28)}</span><b>Video coming soon</b><small>Your care team is adding it. You can read the summary below for now.</small></div>`;
+  }
   function resourceDetail(params) {
     var r = S.get().resources.filter(function (x) { return x.id === params.id && x.published; })[0];
     if (!r) return { title: 'Not found', back: { href: '#/resources', label: 'Resources' }, html: h`${large('Not found', 'This resource was removed or is not published.')}<div class="ios-body"><div class="ios-sec"><a class="ios-btn sec" href="#/resources">Back to resources</a></div></div>` };
-    var paras = r.body.split('. ').map(function (t, i, a) { return i < a.length - 1 ? t + '.' : t; }); var mid = Math.ceil(paras.length / 2);
+    var paras = resBody(r).split('. ').map(function (t, i, a) { return i < a.length - 1 ? t + '.' : t; }); var mid = Math.ceil(paras.length / 2);
     var two = [paras.slice(0, mid).join(' '), paras.slice(mid).join(' ')].filter(Boolean);
     var skill = F.AREAS.filter(function (s) { return r.skill ? s.id === r.skill : (s.guide || SKILL_RES[s.area || s.id]) === r.id; })[0];
     return { title: r.title, navTitle: r.title, back: { href: '#/resources', label: 'Resources' }, html: h`
       <header class="ios-large" data-rise><h1 tabindex="-1">${r.title}</h1></header>
       <div class="ios-body">
         <div class="ios-meta" data-rise style="--d:1">${kindTile(r)}<span><b>${r.kind}</b><br><span class="ios-detail">${r.mins}${skill ? ' · helps with ' + skill.name : ''}</span></span></div>
-        <article class="ios-read" data-rise style="--d:2"><span class="ios-tape" aria-hidden="true"></span>${two.map(function (t) { return h`<p>${t}</p>`; })}</article>${r.review ? h`<p class="ios-gf" data-rise style="--d:2">Draft guide. To be reviewed by a diabetes educator before it goes live.</p>` : ''}
+        ${r.kind === 'Video' ? videoBlock(r) : ''}
+        <article class="ios-read" data-rise style="--d:2"><span class="ios-tape" aria-hidden="true"></span>${r.kind === 'Checklist' ? h`<ul class="rs-check">${paras.filter(Boolean).map(function (t) { return h`<li>${ic('check', 18)}<span>${t}</span></li>`; })}</ul>` : two.map(function (t) { return h`<p>${t}</p>`; })}</article>
         ${F.fx ? raw(F.fx.readBlock(r)) : ''}<div class="ios-sec" data-rise style="--d:3"><button type="button" class="ios-btn sec" data-action="shareResource" data-id="${r.id}">${shareSvg} Share this resource</button></div>
       </div>` };
   }
@@ -544,9 +567,6 @@
         <section class="ios-sec" data-rise style="--d:6" aria-labelledby="s-h"><h2 class="ios-gh" id="s-h">${tile(ic('shield', 18), 4, true)}<span>Sharing and privacy</span></h2>
           <div class="ios-list"><label class="ios-row has-tile">${tile(ic('lock', 22), 3)}<span class="ios-rt"><b>Share my notes with adult care</b><small>You can change this any time.</small></span><input type="checkbox" role="switch" switch class="ios-sw" ${p.shareNotes !== false ? 'checked' : ''} data-change="shareNotes" aria-label="Share my notes with adult care"></label>
             </div>
-          <h3 class="ios-gh" style="margin:18px 4px 8px"><span>What my parent can see</span></h3>
-          <div class="ios-list">${F.PARENT_SHARE.map(function (x) { return h`<label class="ios-row"><span class="ios-rt"><b>${x.label}</b><small>${x.sub}</small></span><input type="checkbox" role="switch" switch class="ios-sw" ${p.parentShare && p.parentShare[x.k] ? 'checked' : ''} data-change="parentShare" data-k="${x.k}" aria-label="My parent can see ${x.label.toLowerCase()}"></label>`; })}</div>
-          <p class="ios-gf">Off until you turn it on. Your parent never sees your notes, your questions or any glucose numbers.</p>
           <div class="ios-list" style="margin-top:12px">
             <button type="button" class="ios-row has-tile" data-action="shareProfile">${tile(shareSvg, 1)}<span class="ios-rt"><b>Share a summary</b><small>Send your level, skills and visit questions to a new doctor.</small></span>${CHEV}</button>
             ${p.card && p.card.status !== 'unassigned' ? h`<button type="button" class="ios-row has-tile" data-action="freezeCard">${tile(ic('lock', 22), 2)}<span class="ios-rt"><b>${p.card.status === 'active' ? 'Freeze my card' : 'Unfreeze my card'}</b><small>${p.card.status === 'active' ? 'Lost it? Freezing stops it opening your profile.' : 'Your card is frozen. Nobody can open your profile with it.'}</small></span>${CHEV}</button>
@@ -571,7 +591,7 @@
           <p class="ios-gf">Folio remembers you on this ${N.ios ? 'iPhone' : 'device'} until you log out. Logging out brings back the welcome so someone else can set up. Your clinic keeps your Folio.${F.Sync && F.Sync.status !== 'off' ? '' : ' Sync is off. Devices keep their own copy.'}</p></section>
         <section class="ios-sec" aria-labelledby="d-h"><h2 class="ios-gh" id="d-h"><span>Prototype</span></h2>
           <div class="ios-list"><label class="ios-row ios-selrow"><span class="ios-rt"><b>View the app as</b></span><select class="ios-select" data-change="asPatient" aria-label="View the app as">${st.patients.map(function (x) { return h`<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${sel.full(x)} · L${x.level}</option>`; })}</select>${raw('<svg class="ios-chev" width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l4-4 4 4M2 11l4 4 4-4"/></svg>')}</label></div>
-          <div class="ios-list" style="margin-top:12px"><button type="button" class="ios-row" data-action="replayWelcome"><span class="ios-rt"><b>Show the welcome again</b><small>Run first-time setup as a teen or a parent</small></span>${CHEV}</button>
+          <div class="ios-list" style="margin-top:12px"><button type="button" class="ios-row" data-action="replayWelcome"><span class="ios-rt"><b>Show the welcome again</b><small>Run first-time setup again</small></span>${CHEV}</button>
             <button type="button" class="ios-row" data-action="resetDemoApp"><span class="ios-rt"><b class="destr">Reset demo data</b><small>Every person, note and card goes back to the start. You stay signed in.</small></span></button></div>
           <div class="ios-list" style="margin-top:12px" ${debugOn() ? '' : 'hidden'}><button type="button" class="ios-row" data-action="hapticLab"><span class="ios-rt"><b>Haptics test</b><small>Check which taps make your phone tick</small></span>${CHEV}</button></div>
           <p class="ios-gf">Demo only. Switch patient to try other levels.</p></section>
@@ -840,10 +860,6 @@
   /* =====================================================================
      v2 research update: plant, Run my care, medications, card controls
      ===================================================================== */
-  /* One plain line per status (research: testers could not tell With help from Learning) */
-  function legendApp() {
-    return h`<div class="st-legend ios-cap">${['own', 'help', 'learning'].map(function (k) { return h`<div><b>${F.SKILL_STATUS[k]}</b><span>${F.SKILL_STATUS_HELP[k]}</span></div>`; })}</div>`;
-  }
   function plantCard(p, L, own) {
     var n = sel.leaves(p), ev = F.Plant.recent(p, 1)[0];
     return h`<section class="ios-index" data-rise style="--d:1" aria-labelledby="pl-h"><span class="ios-tape" aria-hidden="true"></span>
@@ -879,10 +895,8 @@
   }
   function careSection(p) {
     var tasks = p.careTasks || []; if (!tasks.length) return '';
-    var done = tasks.filter(function (t) { return t.done; }).length;
     return h`<section class="ios-sec" data-rise style="--d:3" aria-labelledby="mc-h"><h2 class="ios-gh" id="mc-h">${tile(ic('visit', 18), 2, true)}<span>Run my care</span></h2>
-      <div class="ios-list">${tasks.map(function (t) { return h`<div class="ios-row mc-task ${t.done ? 'done' : ''}" data-key="mc-${t.id}"><input type="checkbox" id="mc-${t.id}" aria-describedby="mc-o-${t.id}" ${t.done ? 'checked' : ''} data-change="careTask" data-id="${t.id}"><div class="mc-body"><label class="ios-rt" for="mc-${t.id}"><b>${t.label}</b><small>${t.detail}</small></label><div class="mc-own"><span class="own-chip own-${t.owner || 'teen'}" id="mc-o-${t.id}">${t.owner === 'parent' ? 'Your parent does this' : t.owner === 'shared' ? 'Shared with your parent' : 'You'}</span>${t.owner && t.owner !== 'teen' && !t.done ? h`<button type="button" class="ios-btn sm sec mc-take" data-action="takeTask" data-id="${t.id}" aria-label="Take on ${t.label.toLowerCase()}">Take it on</button>` : ''}</div></div><button type="button" class="ios-round" data-action="careRemind" data-id="${t.id}" aria-label="Add a reminder for ${t.label}">${xi('calendar', 20)}</button></div>`; })}</div>
-      <p class="ios-gf">${done} of ${tasks.length} done yourself. These are the jobs that land on you at 18. The calendar button reminds you three weeks before and the day before.</p></section>`;
+      <div class="ios-list">${tasks.map(function (t) { return h`<div class="ios-row mc-task ${t.done ? 'done' : ''}" data-key="mc-${t.id}"><input type="checkbox" id="mc-${t.id}" ${t.done ? 'checked' : ''} data-change="careTask" data-id="${t.id}"><div class="mc-body"><label class="ios-rt" for="mc-${t.id}"><b>${t.label}</b><small>${t.detail}</small></label></div><button type="button" class="ios-round" data-action="careRemind" data-id="${t.id}" aria-label="Add a reminder for ${t.label}">${xi('calendar', 20)}</button></div>`; })}</div></section>`;
   }
   function medsSection(p) {
     var meds = p.meds || [], c = p.medsConfirmed, stale = sel.medsStale(p);
@@ -920,8 +934,6 @@
         if (mid && (d.refill || '') !== (it.refill || '')) A.setRefill(p.id, mid, d.refill || '');
         U.toast(same ? 'Refill date saved' : 'Saved. Your care team confirms it next visit.'); } });
   };
-  /* Teen takes a job over from a parent, one at a time (v4 "Take it on"). The parent sees it in the parent view. */
-  F.actions.takeTask = function (el) { var p = me(), t = (p.careTasks || []).filter(function (x) { return x.id === el.dataset.id; })[0]; if (!t) return; A.setTaskOwner(p.id, t.id, 'teen'); N.haptic('success'); U.toast('It is yours now. Your parent sees the change.'); };
   F.actions.editAllergy = function (el) {
     var p = me(), id = el && el.dataset ? el.dataset.id || '' : '', it = id ? (p.allergies || []).filter(function (x) { return x.id === id; })[0] || {} : {};
     U.formModal({ title: id ? 'Edit ' + it.name : 'Add an allergy', lead: 'Adult doctors and the ER see allergies first. Your care team confirms changes at your next visit.',
@@ -941,13 +953,11 @@
       onOk: function () { A.replaceCard(p.id); cardFile = null; N.haptic('success'); U.toast('New card link made. Your old card no longer works.'); } });
   };
   F.actions.motiv = function (el) { if (!F.Plant) return; F.Plant.setMode(el.dataset.v); N.haptic('light'); U.toast('Progress style: ' + F.Plant.MODES[el.dataset.v]); };
-  F.actions.parentShare = function (el) { var p = me(), on = el.checked; A.setParentShare(p.id, el.dataset.k, on); U.toast(on ? 'Your parent can now see this' : 'Hidden from your parent'); };
   F.actions.replayWelcome = function () { if (F.Welcome) F.Welcome.start(true); };
   /* ---------- Log out (session.js keeps the list of what this phone remembers) ---------- */
   F.actions.logOut = function () {
     N.haptic('warning');
-    var parent = F.Welcome && F.Welcome.mode && F.Welcome.mode() === 'parent';
-    U.confirmModal({ title: 'Log out of Folio on this device?', body: parent ? 'Setup and the teen you connected are cleared from this phone. The welcome starts again.' : 'Setup, the person you connected and your check answers are cleared from this phone. The welcome starts again.', cta: 'Log Out', danger: true,
+    U.confirmModal({ title: 'Log out of Folio on this device?', body: 'Setup, the person you connected and your check answers are cleared from this phone. The welcome starts again.', cta: 'Log Out', danger: true,
       onOk: function () { F.app.signOut(); } });
   };
   F.actions.syncCopy = function (el) { if (!F.Sync || !F.Sync.copy) return; F.Sync.copy(el.dataset.v).then(function (y) { U.toast(y ? 'Link copied. Open it on the other device.' : 'Could not copy. The link is ' + F.Sync.link(el.dataset.v)); }); };
