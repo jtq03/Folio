@@ -270,3 +270,54 @@ h1:focus-visible, h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, [tabindex="-
 .ios-s3 ol { margin: 0; padding-left: 1.25rem; display: grid; gap: 6px; line-height: 1.45; }
 .ios-s3 .vis-chip { justify-self: start; }
 .s3-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+/* Dec 1 review: resource video (YouTube nocookie embed, MP4, or a "coming soon" block) and checklist rows */
+.rs-video { margin: 0 16px; border-radius: var(--radius-row, 20px); overflow: hidden; aspect-ratio: 16 / 9; background: var(--green-900); }
+.rs-video iframe, .rs-video video { display: block; width: 100%; height: 100%; border: 0; background: var(--green-900); }
+.rs-video-soon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px; text-align: center; color: var(--beige-50); }
+.rs-video-soon b { font: 600 1.05rem/1.3 var(--font-ui); }
+.rs-video-soon small { font-size: .88rem; line-height: 1.4; max-width: 30ch; opacity: .9; }
+.rs-video-soon .ios-btn { margin-top: 6px; }
+.rs-play { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--beige-50); color: var(--green-900); }
+.rs-check { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.rs-check li { display: flex; gap: 10px; align-items: flex-start; font-size: 1.0625rem; line-height: 1.5; }
+.rs-check li svg { flex: none; margin-top: 4px; }
+
+/* ---------- Dec 1 app review (teen app) ---------- */
+/* Section heading link ("Change" on My goals) */
+.ios-gh .gh-link { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; font: 600 .9375rem/1 var(--font-ui); letter-spacing: 0; text-transform: none; color: var(--tint); text-decoration: underline; text-underline-offset: 3px; }
+/* Goals: the title row opens all three steps and the guide; closed, only the next step shows */
+.goal-card .gl-more > summary { list-style: none; cursor: pointer; }
+.goal-card .gl-more > summary::-webkit-details-marker { display: none; }
+.goal-card .gl-chev { margin-left: auto; display: inline-flex; transition: transform .2s; }
+.goal-card .gl-more[open] .gl-chev { transform: rotate(90deg); }
+.goal-card .gl-more[open] ~ .gl-next { display: none; }
+/* Home progress card: the level bar and this level's stickers */
+.pc-bar { margin-top: 12px; }
+.pc-bar .ios-meter { margin: 0 0 6px; }
+.pc-stk { display: flex; gap: 10px; margin: 12px 0 4px; }
+/* Next visit ticket: date heading, clinic line, countdown once */
+.ios-ticket .main h3 { margin-top: 0; }
+.ios-ticket .tk-count { font-weight: 700; margin-top: 4px; }
+/* What new doctors should know */
+.s3-list { margin: 0; display: grid; gap: 12px; }
+.s3-list dt { font: 700 .8125rem/1.3 var(--font-ui); color: var(--ink2); }
+.s3-list dd { margin: 2px 0 0; font-size: 1rem; line-height: 1.45; }
+/* Trusted adult chip on a family contact */
+.ios-st.trusted { background: var(--blue-100); color: var(--green-900); }
+/* Sharing: the handoff note text reads as plain text */
+.sh-read .sh-text { font-size: .9375rem; line-height: 1.45; }
+/* Levels in stickers mode: the full book is one tap away */
+.stk-all { margin: -6px 4px 0; }
+.stk-all a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--tint); text-decoration: underline; text-underline-offset: 3px; }
+.fs-one .fs-grid { margin-top: 4px; }
+/* Welcome: "I don't have my code" and "Show more" goals */
+.fw-help > summary, .fw-more > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink2); cursor: pointer; list-style: none; }
+.fw-help > summary::-webkit-details-marker, .fw-more > summary::-webkit-details-marker { display: none; }
+.fw-help > summary::before, .fw-more > summary::before { content: ""; width: 8px; height: 8px; border-right: 2.2px solid currentColor; border-bottom: 2.2px solid currentColor; transform: rotate(-45deg); transition: transform .2s; }
+.fw-help[open] > summary::before, .fw-more[open] > summary::before { transform: rotate(45deg); }
+.fw-help-list { margin: 4px 0 8px; padding-left: 20px; display: grid; gap: 6px; color: var(--ink); line-height: 1.45; }
+.fw-more .fw-goals { margin-top: 8px; }
+/* Two buttons and the edit pencil: wrap on narrow phones instead of squeezing */
+.ios-ticket-btns { flex-wrap: wrap; }
+.ios-ticket-btns .ios-btn { flex: 1 1 130px; white-space: normal; line-height: 1.15; min-height: 44px; }

@@ -9,7 +9,7 @@
 (function (F) {
   var K = { user: 'folio.portal.user', welcomed: 'folio.portal.welcomed', view: 'folio.portal.view.v1', legacyIntro: 'folio.portal.intro.v1' };
   var VIEW = ['pf', 'ps', 'plv', 'af'];
-  var DEFAULTS = { pf: 'all', ps: 'priority', plv: 0, af: 'all', pq: '', aq: '' };
+  var DEFAULTS = { pf: 'all', ps: 'next', plv: 0, af: 'all', pq: '', aq: '' };
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -33,6 +33,9 @@
       if (linkFilter && (k === 'pf' || k === 'plv')) return;
       F.ui[k] = v[k];
     });
+    /* Dec 1 review: the Needs attention filter and the old sorts are gone. A saved view that still holds them falls back. */
+    if (F.ui.pf === 'attention') F.ui.pf = 'all';
+    if (F.ui.ps === 'priority' || F.ui.ps === 'note') F.ui.ps = 'next';
     /* A fresh open with no page in the address goes back to the last page, if someone is signed in */
     if ((!location.hash || location.hash === '#' || location.hash === '#/') && get(K.user) && v.route && v.route !== '#/' && /^#\/[\w\/?=&-]*$/.test(v.route)) {
       try { history.replaceState(null, '', location.pathname + location.search + v.route); } catch (e) {}

@@ -126,3 +126,6 @@ html[data-motion="reduce"] .fa-tip, html[data-motion="reduce"] .ios-st.fa-flipin
 html[data-motion="reduce"] .fa-tick path { animation: none; stroke-dashoffset: 0; }
 html[data-motion="reduce"] [data-action="practise"]:active { transform: none; }
 @keyframes faFade { from { opacity: 0; } }
+
+/* Dec 1 review: the sticker book slot at the top of Levels (stickers mode). Empty until fun-home.js fills it. */
+.fa-stk-slot:empty { display: none; }

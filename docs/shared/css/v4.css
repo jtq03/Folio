@@ -160,3 +160,15 @@ a:not(.btn):not(.nav-i):hover { color: var(--fg-1); }
   :root:not([data-theme="light"]) .seg button[aria-pressed="true"] { background: var(--fg-1); color: var(--bg-page); box-shadow: none; }
   :root:not([data-theme="light"]) .chip[aria-pressed="true"], :root:not([data-theme="light"]) .chip[aria-checked="true"] { color: var(--bg-page); }
 }
+
+/* Dec 1 review: the portal can be set to Dark in Settings even when the device is light (data-theme="dark" on <html>,
+   set by portal/intro.js). Same values as the prefers-color-scheme blocks above. Only the portal ever sets it. */
+:root[data-theme="dark"] .wordmark .wm-ink { display: none; } :root[data-theme="dark"] .wordmark .wm-cream { display: block; }
+:root[data-theme="dark"] .toast { box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-float); }
+  :root[data-theme="dark"] .btn-cta { background: var(--lime); border-color: var(--lime); color: var(--green-900); }
+  :root[data-theme="dark"] .tile.t5 { color: var(--success-fg); }
+  :root[data-theme="dark"] .lvbar i { background: #34493D; }
+  :root[data-theme="dark"] .lvbar i.on { background: #9CC4B1; }
+  :root[data-theme="dark"] .stairs li.cur { outline-color: var(--beige-50); }
+  :root[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--fg-1); color: var(--bg-page); box-shadow: none; }
+  :root[data-theme="dark"] .chip[aria-pressed="true"], :root[data-theme="dark"] .chip[aria-checked="true"] { color: var(--bg-page); }

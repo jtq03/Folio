@@ -31,6 +31,7 @@
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
     phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
     message: 'M4 5h16v11H9l-5 4z',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
     link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
     check: 'M5 12.5l4.5 4.5L19 7.5',
     arrow: 'M5 12h14M13 6l6 6-6 6',
@@ -159,8 +160,8 @@
   }
   var PILL_ICON = { own: 'circlecheck', help: 'hand', learning: 'sprout', attn: 'alert', ready: 'circlecheck', green: 'circlecheck', done: 'check', track: 'levels' };
   function pill(text, tone) { var i = PILL_ICON[tone]; return h`<span class="pill pill-${tone || 'neutral'}">${i ? ic(i, 14) : ''}${text}</span>`; }
-  var STATUS = { track: ['On track', 'track'], attention: ['Needs attention', 'attn'], ready: ['Ready to advance', 'ready'], transferred: ['Transferred', 'done'] };
-  function statusPill(p) { var s = STATUS[F.Store.sel.status(p)]; return pill(s[0], s[1]); }
+  var STATUS = { track: ['On track', 'track'], ready: ['Ready to advance', 'ready'], transferred: ['Transferred', 'done'] };
+  function statusPill(p) { var s = STATUS[F.Store.sel.status(p)] || STATUS.track; return pill(s[0], s[1]); }
   function skillPill(st) { return pill(F.SKILL_STATUS[st], st); }
   function empty(title, body) { return h`<div class="empty"><div class="empty-mark">${mark(44)}</div><h3>${title}</h3><p>${body}</p></div>`; }
   function eyebrow(t) { return h`<div class="eyebrow">${t}</div>`; }
@@ -226,6 +227,21 @@
   function fmtFull(iso) { if (!iso) return 'Never'; var x = d(iso); return MON[x.getMonth()] + ' ' + x.getDate() + ', ' + x.getFullYear(); }
   function fmtTime(iso) { var x = d(iso), hr = x.getHours(), m = ('0' + x.getMinutes()).slice(-2); return MON[x.getMonth()] + ' ' + x.getDate() + ', ' + ((hr % 12) || 12) + ':' + m + (hr < 12 ? ' am' : ' pm'); }
   function monthYear(iso) { var x = d(iso); return MON[x.getMonth()] + ' ' + x.getFullYear(); }
+  /* Clock time only, "2:30 pm" (empty for a date with no time part) */
+  function clock(iso) { if (!iso || String(iso).length <= 10) return ''; var x = d(iso), hr = x.getHours(); return ((hr % 12) || 12) + ':' + ('0' + x.getMinutes()).slice(-2) + (hr < 12 ? ' am' : ' pm'); }
+  /* Whole days from today (local) to a date: 0 today, 1 tomorrow, -1 yesterday */
+  function daysFrom(iso) { var x = d(String(iso).slice(0, 10)), n = new Date(); n.setHours(12, 0, 0, 0); return Math.round((x - n) / 864e5); }
+  /* Dates people read at a glance: "Today", "Tomorrow", "In 8 days", "Yesterday", "3 days ago" within 14 days,
+     "Dec 14" in the current year, "Jan 14, 2027" otherwise. withTime adds ", 2:30 pm" when the ISO string has a time. */
+  function fmtSmart(iso, withTime) {
+    if (!iso) return 'Never';
+    var n = daysFrom(iso), x = d(String(iso).slice(0, 10)), s;
+    if (n === 0) s = 'Today'; else if (n === 1) s = 'Tomorrow'; else if (n === -1) s = 'Yesterday';
+    else if (n > 1 && n <= 14) s = 'In ' + n + ' days'; else if (n < -1 && n >= -14) s = -n + ' days ago';
+    else s = MON[x.getMonth()] + ' ' + x.getDate() + (x.getFullYear() === new Date().getFullYear() ? '' : ', ' + x.getFullYear());
+    var t = withTime ? clock(iso) : '';
+    return t ? s + ', ' + t : s;
+  }
 
   /* ---------- Toast ---------- */
   function toast(msg, withStar) {
@@ -266,6 +282,7 @@
       dlg.close(); o.onSubmit(data);
     });
     var first = dlg.querySelector('input,textarea,select'); if (first) first.focus();
+    return dlg;
   }
   function confirmModal(o) {
     var dlg = modal(h`<h2>${o.title}</h2><p>${o.body}</p><div class="mform-actions"><button class="btn btn-quiet" data-close>Cancel</button><button class="btn ${o.danger ? 'btn-danger' : 'btn-primary'}" id="cm-ok">${o.cta || 'Confirm'}</button></div>`, { label: o.title });
@@ -334,14 +351,21 @@
   }
 
   F.UI = { h: h, raw: raw, esc: esc, ic: ic, star: star, mark: mark, wordmark: wordmark, mascot: mascot, plantImg: plantImg, visChip: visChip, lvbar: lvbar, tile: tile, stairs: stairs, avatar: avatar, avatarSvg: avatarSvg, pill: pill, statusPill: statusPill, skillPill: skillPill,
-    empty: empty, eyebrow: eyebrow, qr: qr, cardQr: cardQr, stamp: stamp, fmt: fmt, fmtFull: fmtFull, fmtTime: fmtTime, monthYear: monthYear, toast: toast, modal: modal, closeModal: closeModal,
+    empty: empty, eyebrow: eyebrow, qr: qr, cardQr: cardQr, stamp: stamp, fmt: fmt, fmtFull: fmtFull, fmtTime: fmtTime, monthYear: monthYear, fmtSmart: fmtSmart, clock: clock, daysFrom: daysFrom, toast: toast, modal: modal, closeModal: closeModal,
     formModal: formModal, confirmModal: confirmModal, createApp: createApp };
 
   F.UI.cardFace = function (p, side) {
     var c = p.card || {}, cls = 'fcard ' + side + ' ' + (c.shape || 'rounded') + (c.status === 'inactive' ? ' inactive' : '');
     /* v4 card: Green 800, cream wordmark, contactless mark, a Blue 300 circle, the name and a large Folio ID */
     if (side === 'front') return h`<div class="${cls}"><span class="fc-circle" aria-hidden="true"></span><div class="fc-top"><span class="fc-brand">${wordmark('', true)}</span><span class="fc-nfc">${ic('nfc', 20)}</span></div><div class="fc-bottom"><div class="fc-name">${p.first} ${p.last}</div><div class="fc-id">${F.Store.sel.fid(p.folioId)}</div><div class="fc-tag">Folio ID${p.cardId ? ' · Card ' + String(p.cardId).toUpperCase() : ''}</div></div></div>`;
-    return h`<div class="${cls}"><div class="qrbox">${cardQr(p, 200)}</div><div class="fc-right"><h4>Tap or scan</h4><p><b>TAP</b> Hold the card to a phone (NFC chip inside)</p><p><b>SCAN</b> Point a camera at the code</p><p><b>TYPE</b> folio.example/id and the number on the front${p.cardId ? ', or ' + String(p.cardId).toUpperCase() : ''}</p></div></div>`;
+    return h`<div class="${cls}"><div class="qrbox">${cardQr(p, 200)}</div><div class="fc-right"><h4>Tap or scan</h4><p><b>TAP</b> Hold the card to a phone (NFC chip inside)</p><p><b>SCAN</b> Point a camera at the code</p></div></div>`;
+  };
+  /* One id per patient, everywhere: the code printed on their card (FO-1004) when they have one, else the 8-digit
+     Folio ID with a space (8314 0572). Search still matches both (sel.byAnyId, the Patients search). */
+  F.displayId = function (p) {
+    if (!p) return '';
+    var c = p.cardId || (p.card && p.card.cardId);
+    return c ? String(c).toUpperCase() : F.Store.sel.fid(p.folioId);
   };
   F.root = new URL('../../', ROOT_SRC).href;
   F.cardUrl = function (token) { return F.root + 'card/?t=' + encodeURIComponent(token); };
