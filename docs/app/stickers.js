@@ -221,8 +221,19 @@
     return '<li class="fs-cell" data-mat="' + sp.material + '" data-st="' + st + '"' + (passes(st, sp.material) ? '' : ' hidden') + '><button type="button" class="fs-st fa-st ' + (got ? 'got' : 'lock') + (pend ? ' pend' : '') + ' z-' + sp.size + '" data-action="fsOpen" data-sid="' + esc(e.skill.id) + '" style="--rot:' + rot + 'deg" aria-label="' + esc(label) + '">' +
       art(sp, { px: 72, locked: !got }) + '</button><span class="fs-nm" aria-hidden="true">' + esc(got || st === 'next' ? sp.name : 'Level ' + e.level.n) + '</span></li>';
   }
+  /* Dec 1 review L1: book(p, { level: n }) is the top of Levels: only that level's 4 stickers under "Reach Level n+1",
+     no filters and no count. The full book (no level option) has the filters. */
+  function levelBook(p, n, o) {
+    var L = levels().filter(function (x) { return x.n === n; })[0]; if (!L) return '';
+    var es = L.skills.map(function (s, i) { return { skill: s, level: L, idx: i }; }), keep = filter; filter = 'all';
+    var cells = es.map(function (e) { return cell(e, p, o.fresh); }).join(''); filter = keep;
+    return '<div class="fs-book fs-one">' +
+      '<h2 class="ios-gh" id="fa-stk-h"><span class="ios-tile t5 sm" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v9l-7 7H5z"/><path d="M12 20v-7h7"/></svg></span><span>' + (n < 10 ? 'Reach Level ' + (n + 1) : 'Your last stickers') + '</span></h2>' +
+      '<ul class="fs-grid" role="list">' + cells + '</ul></div>';
+  }
   function book(p, o) {
     o = o || {}; p = p || currentPatient(); var Ls = levels(); if (!Ls.length || !p) return '';
+    if (o.level) return levelBook(p, o.level, o);
     var total = 0, got = 0, mats = {};
     all().forEach(function (e) { total++; if (isEarned(p, e)) got++; mats[specOf(e).material] = 1; });
     var chips = [['all', 'All'], ['got', 'Earned'], ['next', 'Next up']].concat(Object.keys(MAT).filter(function (k) { return mats[k]; }).map(function (k) { return ['m:' + k, MAT[k].name]; }));

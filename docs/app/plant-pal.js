@@ -86,7 +86,7 @@
   function mini(p) {
     p = p || current(); if (!p) return ''; var pl = plantOf(p.level), nk = nickFor(p, pl);
     return '<div class="pp pp-mini" data-pp data-pid="' + esc(p.id) + '" data-sel="' + p.level + '">' + stage(p, pl, 112, 'small') +
-      '<div class="pp-mini-t"><b>' + esc(nk) + '</b><span class="ios-cap">' + esc(pl.name) + ' · Level ' + p.level + ' of 10</span><p class="pp-bubble sm" role="status" aria-live="polite"><span>' + esc(moodLine(p, pl)) + '</span></p></div></div>';
+      '<div class="pp-mini-t"><b>' + esc(nk) + '</b><span class="ios-cap">Level ' + p.level + ' of 10</span><p class="pp-bubble sm" role="status" aria-live="polite"><span>' + esc(moodLine(p, pl)) + '</span></p></div></div>';
   }
 
   /* ---------- Interaction ---------- */

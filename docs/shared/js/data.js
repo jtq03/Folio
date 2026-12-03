@@ -343,51 +343,61 @@ window.Folio = window.Folio || {};
   F.CURRICULUM_FLAG = 'Proposal. Needs review by a diabetes educator before any real use.';
 
   /* ---------- Resources (patient app) ---------- */
+  /* Dec 1 review: r.levels = { from, to } is the level range a guide fits. No levels = every level. The teen app lists,
+     searches and links a guide only when the teen's level is in range (a direct link still opens it). */
   F.RESOURCES = [
-    { id: 'r1', title: 'What is the adult system like?', kind: 'Guide', mins: '5 min read', tags: ['Learn'], skill: 'know',
+    { id: 'r1', title: 'What is the adult system like?', kind: 'Guide', mins: '5 min read', tags: ['Learn'], skill: 'know', levels: { from: 6, to: 10 },
       body: 'Adult clinics run differently. Appointments can be shorter, you are expected to speak for yourself, and nobody chases you if you miss a visit. That is not a bad thing. It means you are in charge. Folio helps you walk in already knowing the questions to ask.' },
     { id: 'r2', title: 'Prepare for your next visit', kind: 'Checklist', mins: '3 min', tags: ['Visits'], skill: 'speak',
       body: 'Before you go: write down 2 or 3 questions. Bring your Folio card. Check your medication list is up to date. Decide what you want to do alone and what you want a parent in the room for.' },
-    { id: 'r3', title: 'How to ask a doctor a hard question', kind: 'Video', mins: '4 min', tags: ['Speaking up', 'Learn'], skill: 'speak',
+    { id: 'r3', title: 'How to ask a doctor a hard question', kind: 'Video', mins: '4 min', tags: ['Speaking up', 'Learn'], skill: 'speak', levels: { from: 2, to: 10 },
       body: 'Start with "I want to understand...". Say the worry out loud before the question. If you do not follow the answer, say "Can you explain that another way?" Doctors want you to ask. Practise it once with someone you trust.' },
-    { id: 'r4', title: 'Build your low-sugar plan', kind: 'Worksheet', mins: '8 min', tags: ['Learn', 'Visits'], skill: 'manage',
+    { id: 'r4', title: 'Build your low-sugar plan', kind: 'Worksheet', mins: '8 min', tags: ['Learn', 'Visits'], skill: 'manage', levels: { from: 1, to: 6 },
       body: 'A low-sugar plan answers three things: how I know I am going low, what I do first, and who I call. Fill each in once while you feel fine so that you do not have to think about it on a bad day. Go through it with your care team.' },
     { id: 'r5', title: 'Who do I call, and when?', kind: 'Guide', mins: '4 min read', tags: ['Learn'], skill: 'know',
       body: 'Routine questions go to your clinic line. Urgent but not an emergency goes to the after-hours number. An emergency is always 911. Save all three in your Folio contacts so they are one tap away.' },
-    { id: 'r6', title: 'Speaking up when you are nervous', kind: 'Video', mins: '6 min', tags: ['Speaking up'], skill: 'speak',
+    { id: 'r6', title: 'Speaking up when you are nervous', kind: 'Video', mins: '6 min', tags: ['Speaking up'], skill: 'speak', levels: { from: 4, to: 10 },
       body: 'Nerves are normal. Try this: tell the doctor you get anxious in new clinics and ask them to explain what they are doing as they go. Folio can put that line at the top of your profile so you never have to say it twice.' },
-    { id: 'r7', title: 'Keeping your own appointment list', kind: 'Checklist', mins: '3 min', tags: ['Visits'], skill: 'run',
+    { id: 'r7', title: 'Keeping your own appointment list', kind: 'Checklist', mins: '3 min', tags: ['Visits'], skill: 'run', levels: { from: 5, to: 10 },
       body: 'One list, one place: date, clinic, what it is for, and what you want to ask. Add reminders for the day before. Tick appointments off once you have been so that you can see the pattern.' },
-    { id: 'r8', title: 'Using the adult pharmacy line', kind: 'Guide', mins: '4 min read', tags: ['Learn', 'Visits'], skill: 'run',
+    { id: 'r8', title: 'Using the adult pharmacy line', kind: 'Guide', mins: '4 min read', tags: ['Learn', 'Visits'], skill: 'run', levels: { from: 6, to: 10 },
       body: 'Adult pharmacies may ask you, not a parent, for refill details. Have your medication list ready, know your prescriber, and ask about delivery or reminders if remembering refills is hard.' }
 ,
     /* v2 research additions: short type 1 diabetes guides linked to skills. Drafts until a diabetes educator reviews them. */
-    { id: 'r9', title: 'Insulin at meals', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'manage', review: true,
+    { id: 'r9', title: 'Insulin at meals', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'manage', levels: { from: 1, to: 5 }, review: true,
       body: 'Rapid-acting insulin covers the food you eat. Your care team sets your plan, including when to give it for a meal. Ask them how early to bolus and what to do if you forget. A meal reminder on your phone is a good first step.' },
-    { id: 'r10', title: 'Carb counting basics', kind: 'Guide', mins: '4 min read', tags: ['Learn'], skill: 'manage', review: true,
+    { id: 'r10', title: 'Carb counting basics', kind: 'Guide', mins: '4 min read', tags: ['Learn'], skill: 'manage', levels: { from: 1, to: 6 }, review: true,
       body: 'Carb counting means estimating the carbohydrates in a meal so your insulin matches it. Start with the foods you eat most, check labels, and ask your dietitian for a carb guide. Your care team gives you your own insulin-to-carb plan.' },
     { id: 'r11', title: 'Eating through the day', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'know', review: true,
       body: 'Skipping meals can make your blood sugar harder to manage. Regular meals or snacks help keep things steady, especially on busy school or work days. Keep a snack and fast sugar with you so you are never caught out.' },
-    { id: 'r12', title: 'Sports, exercise and lows', kind: 'Guide', mins: '4 min read', tags: ['Learn'], skill: 'manage', review: true,
+    { id: 'r12', title: 'Sports, exercise and lows', kind: 'Guide', mins: '4 min read', tags: ['Learn'], skill: 'manage', levels: { from: 3, to: 8 }, review: true,
       body: 'Activity usually lowers blood sugar, sometimes hours later. Check before, during and after sports, and carry fast sugar. Ask your care team how to adjust your plan for game days.' },
-    { id: 'r13', title: 'Warning signs and when to call', kind: 'Checklist', mins: '3 min', tags: ['Learn'], skill: 'know', review: true,
+    { id: 'r13', title: 'Warning signs and when to call', kind: 'Checklist', mins: '3 min', tags: ['Learn'], skill: 'know', levels: { from: 1, to: 6 }, review: true,
       body: 'A low can feel shaky, sweaty or confused. A high can mean feeling very thirsty, peeing a lot or feeling tired. Follow your plan first. Call your care team if your numbers stay high or you feel sick. If you are throwing up or very unwell, get help right away, and call 911 in an emergency.' },
-    { id: 'r14', title: 'What changes in adult care', kind: 'Guide', mins: '4 min read', tags: ['Learn', 'Visits'], skill: 'run', review: true,
+    { id: 'r14', title: 'What changes in adult care', kind: 'Guide', mins: '4 min read', tags: ['Learn', 'Visits'], skill: 'run', levels: { from: 6, to: 10 }, review: true,
       body: 'Adult care can mean more visits a year, with blood work before each one, and you book them yourself. Labs are often closed on weekends and some tests need fasting, so pick times that fit school or work. Reorder supplies and prescriptions early so they never run out.' },
-    { id: 'r15', title: 'Reordering supplies before you run out', kind: 'Checklist', mins: '3 min', tags: ['Visits'], skill: 'run', review: true,
+    { id: 'r15', title: 'Reordering supplies before you run out', kind: 'Checklist', mins: '3 min', tags: ['Visits'], skill: 'run', levels: { from: 6, to: 10 }, review: true,
       body: 'Check how many sensors, infusion sets and insulin you have left. Reorder well before you run out, since deliveries can take time. Know your pharmacy, your supplier and who pays. Set a reminder so you are not relying on someone else to notice.' },
-    { id: 'r16', title: 'Help paying for diabetes supplies', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'run', review: true,
+    { id: 'r16', title: 'Help paying for diabetes supplies', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'run', levels: { from: 6, to: 10 }, review: true,
       body: 'Pumps and supplies can be expensive. Government programs and insurance may help cover them, and someone usually has to apply and renew. Ask your diabetes team which programs apply to you, who fills in the forms, and when they renew.' },
     /* v5: health behaviour guides. A diabetes-specific readiness study (READDY, Kamoun et al. 2022) found teens least confident
        about alcohol, tobacco, sexual health and pregnancy. Drafts until a diabetes educator reviews them. */
-    { id: 'r17', title: 'Alcohol and type 1 diabetes', kind: 'Guide', mins: '4 min read', tags: ['Learn'], skill: 'manage', review: true,
+    { id: 'r17', title: 'Alcohol and type 1 diabetes', kind: 'Guide', mins: '4 min read', tags: ['Learn'], skill: 'manage', levels: { from: 7, to: 10 }, review: true,
       body: 'Alcohol can cause lows, sometimes many hours later and overnight. If you drink, eat carbs with it and check your glucose more often, including before bed. Tell a friend you have diabetes and how to help, because a low can look like being drunk. Carry something that says you have diabetes. Make a plan with your care team before a party.' },
-    { id: 'r18', title: 'Driving with type 1 diabetes', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'manage', review: true,
+    { id: 'r18', title: 'Driving with type 1 diabetes', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'manage', levels: { from: 7, to: 10 }, review: true,
       body: 'Check your glucose before you drive and every few hours on long trips. Never drive when you are low. Treat it first and wait until you feel fine and your glucose is back where your care team says it should be. Keep fast sugar in the car. Ask your care team what the licence rules are where you live.' },
-    { id: 'r19', title: 'Sex, relationships and diabetes', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'support', review: true,
+    { id: 'r19', title: 'Sex, relationships and diabetes', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'support', levels: { from: 7, to: 10 }, review: true,
       body: 'Sex is physical activity, so it can lower your blood sugar. Keep fast sugar close by. If you wear a pump, ask your care team what to do with it. Birth control and safer sex are normal questions to ask your care team, and they will not judge. Condoms also protect against infections.' },
-    { id: 'r20', title: 'Planning for pregnancy one day', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'know', review: true,
-      body: 'If you might want children one day, planning ahead matters with type 1 diabetes. Blood sugar before and early in pregnancy affects the baby, so care teams plan it with you first. Until then, use birth control that works for you. You can ask your care team about this at any age, even years ahead.' }
+    { id: 'r20', title: 'Planning for pregnancy one day', kind: 'Guide', mins: '3 min read', tags: ['Learn'], skill: 'know', levels: { from: 7, to: 10 }, review: true,
+      body: 'If you might want children one day, planning ahead matters with type 1 diabetes. Blood sugar before and early in pregnancy affects the baby, so care teams plan it with you first. Until then, use birth control that works for you. You can ask your care team about this at any age, even years ahead.' },
+    /* Dec 1 review: placeholder items so every kind has something to open (proof of concept). Plain and generic on purpose.
+       A Video plays r.video when a clinician adds a link in the portal (YouTube or MP4); until then the app shows "Video coming soon". */
+    { id: 'r21', title: 'Your first visit at an adult clinic', kind: 'Video', mins: '3 min', tags: ['Visits'], skill: 'run', levels: { from: 6, to: 10 },
+      body: 'See what a visit at an adult clinic can look like, from checking in to the end of the appointment. Notice who talks and who asks the questions. Think about one thing you want to say yourself next time.' },
+    { id: 'r22', title: 'Your weekly care check', kind: 'Checklist', mins: '2 min', tags: ['Learn', 'Visits'], skill: 'run',
+      body: 'Check you have enough supplies for the week. Look at what is coming up in Folio. Tick off one Run my care task. Write down any question for your next visit.' },
+    { id: 'r23', title: 'Telling a new friend about your diabetes', kind: 'Guide', mins: '3 min read', tags: ['Speaking up'], skill: 'support',
+      body: 'You choose who to tell and how much to share. A short version is enough: what diabetes is, what a low can look like and how they can help. Some people practise it once with family first. It gets easier each time you say it.' }
   ];
 
   /* ---------- v5 readiness check: 15 diabetes questions, 3 per Folio skill ----------
@@ -484,7 +494,9 @@ window.Folio = window.Folio || {};
     { id: 'k3', label: 'Check how long my prescriptions last', detail: 'Know when repeats run out so you can book in time.', owner: 'shared' },
     { id: 'k4', label: 'Find out what covers my supplies', detail: 'Ask who applies for funding and when it renews.', owner: 'parent' },
     /* v3: losing primary care at transition was linked with more DKA (Shulman et al. 2018, Ontario) */
-    { id: 'k5', label: 'Find an adult family doctor', detail: 'Ask your clinic how to find one before you turn 18.', owner: 'shared' }
+    { id: 'k5', label: 'Find an adult family doctor', detail: 'Ask your clinic how to find one before you turn 18.', owner: 'shared' },
+    /* Dec 1 review: coverage often changes at 18 (a parent's plan, a youth program). Part of Run my care (Level 8 and up). */
+    { id: 'k6', label: 'Check how your supplies are covered after 18', detail: 'Ask your parent\'s plan and your clinic what changes.', owner: 'shared' }
   ];
   /* Who does each Run my care task right now. The parent home shows this so tasks can move to the teen one at a time. */
   F.OWNERS = { parent: 'Parent', shared: 'Shared', teen: 'Me' };
@@ -578,7 +590,7 @@ window.Folio = window.Folio || {};
           { by: 'Patient: Maya', date: 'Oct 2026', text: 'Texts or portal messages work better for me than phone calls.' }
         ],
         contacts: [
-          { id: 'c1', name: 'Priya R.', rel: 'Mother, primary contact', phone: '(555) 010-2234', visible: true },
+          { id: 'c1', name: 'Priya R.', rel: 'Mother, primary contact', phone: '(555) 010-2234', visible: true, trusted: true },
           { id: 'c2', name: 'Dev R.', rel: 'Father', phone: '(555) 010-8871', visible: true },
           { id: 'c3', name: 'Anika R.', rel: 'Sister, 21, emergency only', phone: '(555) 010-4410', visible: false }
         ],
@@ -596,7 +608,8 @@ window.Folio = window.Folio || {};
         notes: [
           { id: 'n1', kind: 'Handoff note', author: 'Dr. Okafor', role: 'peds', date: '2026-10-12', draft: false, shared: true,
             text: 'For the adult team: Maya does best when the plan is clear before the visit. Pump and sensor user. Recent A1C trend is in the linked records.',
-            fields: { meds: 'Rapid-acting insulin by pump, long-acting pens as backup, glucagon. Repeats last until March 2027.', referrals: 'Adult endocrinology referral sent Oct 2026. Adult family doctor not chosen yet.', upcoming: 'Blood work due Dec 2026, before the next endocrinology visit.', managed: 'Insulin pump and glucose sensor since age 12. A1C trend in the hospital records portal.', watch: 'Lows after soccer. Gets anxious in new clinics, so explain each step.' } },
+            fields: { meds: 'Rapid-acting insulin by pump, long-acting pens as backup, glucagon. Repeats last until March 2027.', referrals: 'Adult endocrinology referral sent Oct 2026. Adult family doctor not chosen yet.', upcoming: 'Blood work due Dec 2026, before the next endocrinology visit.', managed: 'Insulin pump and glucose sensor since age 12. A1C trend in the hospital records portal.', watch: 'Lows after soccer. Gets anxious in new clinics, so explain each step.',
+              firstAdult: 'Jan 14, 2027 · Westside Adult Diabetes Clinic', bridge: 'Nina Park, diabetes nurse educator · (555) 010-3200' } },
           { id: 'n2', kind: 'Visit takeaway', author: 'Dr. Okafor', role: 'peds', date: '2026-10-12', shared: true,
             text: 'Practise your low-sugar plan out loud. Bring one question about soccer days.' },
           { id: 'n3', kind: 'Visit takeaway', author: 'Dr. Marsh', role: 'peds', date: '2026-09-14', shared: false,
@@ -762,8 +775,14 @@ window.Folio = window.Folio || {};
     ]
   };
 
+  /* Dec 1 review: most demo patients have a visit booked, a few have none, so the portal's "No visit booked" view has
+     something to show. Dates are relative to today (local time) so the demo never goes stale. [days ahead, time] */
+  var SEED_VISITS = { p1: [8, '10:00'], p3: [0, '14:00'], p6: [6, '14:30'], p7: [13, '11:00'], p9: [10, '15:00'], p10: [20, '09:30'], p11: [2, '09:30'] };
+  function aheadIso(n, hm) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T' + hm; }
   /* Fill in plain defaults so every patient has something to show in every view. */
   F.SEED.patients.forEach(function (p) {
+    var sv = SEED_VISITS[p.id];
+    if (sv) p.nextVisit = Object.assign({ where: "Sample Children's Hospital, diabetes clinic", note: '' }, p.nextVisit || {}, { iso: aheadIso(sv[0], sv[1]) });
     (p.checks || []).forEach(function (c) { if (!c.skills) c.skills = F.checkSkills(c.answers); });
     if (!p.contacts.length) p.contacts = [{ id: 'c' + p.id, name: 'Parent or guardian', rel: 'Primary contact', phone: '(555) 010-0000', visible: true }];
     if (!p.careTeam.length) p.careTeam = [{ id: 't' + p.id, name: 'Dr. A. Okafor', role: 'Paediatrician', phone: '(555) 010-3000' }];
