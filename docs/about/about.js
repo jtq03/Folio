@@ -3,7 +3,7 @@
   'use strict';
 
   /* ---- 1. VIDEO: paste the YouTube video id (the part after v=) and the placeholder swaps itself ---- */
-  var VIDEO_ID = '';   /* e.g. 'dQw4w9WgXcQ' */
+  var VIDEO_ID = 'nD6aBt5Yau4';
 
   /* ---- 2. TEAM. Photos live in docs/about/img/team/<id>.jpg. buddy = which level plant sits beside each person. ---- */
   var TEAM = [
