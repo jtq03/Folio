@@ -27,7 +27,7 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var pad = function (n) { return ('0' + n).slice(-2); };
-  var IMG = '../shared/img/plants/';
+  var IMG = 'img/plants/';
 
   /* scroll reveal, with a small stagger */
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
@@ -135,7 +135,7 @@
     return '<li><button class="step' + (i ? '' : ' on') + '" type="button" data-i="' + i + '"><b>' + (i + 1) + '</b><span>' + esc(s.age) + ' · ' + esc(s.label) + '</span></button></li>';
   }).join('');
   function art(s) {
-    if (s.kind === 'plant') return '<div class="plant-grow"><img src="' + IMG + s.plant + '.jpg" alt="' + esc(s.alt) + '" width="160" height="160"></div>';
+    if (s.kind === 'plant') return '<div class="plant-grow"><img src="' + IMG + s.plant + '.jpg" alt="' + esc(s.alt) + '" width="200" height="200"></div>';
     if (s.kind === 'stamp') return '<div class="stamp-wrap"><svg class="stamp-star" aria-hidden="true"><use href="#star"/></svg><span class="stamp-text">Signed off</span></div>';
     return '<div class="tapcard"><div class="tc-front"><span class="wordmark"><img class="wm-cream" src="../shared/img/logo/folio-wordmark-cream.png" alt="" width="269" height="197"><svg class="wm-star"><use href="#star"/></svg></span><small>Folio ID</small></div><i class="ripple"></i><i class="ripple r2"></i></div>';
   }
