@@ -45,6 +45,7 @@
   function countUp() {
     if (counted) return; counted = true;
     var el = $('#count'), to = +el.dataset.to;
+    if (!reduce) el.textContent = 0;
     if (reduce) { el.textContent = to; return; }
     var t0 = performance.now();
     (function tick(t) {
@@ -121,11 +122,11 @@
     { age: 'Age 13', label: 'Joins Folio', kind: 'plant', plant: '01', alt: 'Tiny sprout plant with a face', h: 'Her clinician enrols her',
       p: 'At a routine visit, Dr. Okafor introduces Folio and enrols Maya with her parent\'s consent. Maya opens the app for the first time and sees her Level 1 starting point and the skills she will work toward.',
       chips: [['Level 1 starting point', 1], ['Her first skills', 0]] },
-    { age: 'Age 15', label: 'Practises', kind: 'plant', plant: '04', alt: 'Mini cactus plant with a face', h: 'Practice between visits',
-      p: 'Now at Level 4, Maya sees that "Manage my insulin" is still marked "With help". Reminders and learning resources help her practise, and her plant grows a leaf. Nothing ever shrinks.',
-      chips: [['Manage my insulin: with help', 0], ['Reminders on', 1]] },
+    { age: 'Age 15', label: 'Practises', kind: 'plant', plant: '03', alt: 'Clover plant with a face', h: 'Practice between visits',
+      p: 'Now at Level 3, Maya sees that "Giving my insulin" is still marked "With help". Reminders and learning resources help her practise, and her plant grows a leaf. Nothing ever shrinks.',
+      chips: [['Giving my insulin: with help', 0], ['Reminders on', 1]] },
     { age: 'Age 16', label: 'Signed off', kind: 'stamp', h: 'A person signs it off, in person',
-      p: 'At a routine visit her clinician reviews her progress, asks her to show the skill, and confirms Level 5. Maya opens the app and sees her new level and what comes next.', chips: [] },
+      p: 'At a routine visit her clinician reviews her progress, asks her to show the skill, and confirms Level 4. Maya opens the app and sees her new level and what comes next.', chips: [] },
     { age: 'Age 17', label: 'The ER visit', kind: 'card', h: 'The ER already knows her',
       p: 'Alone in an emergency department with a diabetes emergency, Maya taps her Folio card at reception. The doctor reads her own words, her contacts and what she can do on her own, before walking in.', chips: [], link: true }
   ];
@@ -263,7 +264,7 @@
     ['Zero extra work', 'Fits the visits you already have', 'Clinicians confirm skills in person, during routine appointments, with as little added work as possible.'],
     ['Always with you', 'A card that travels', 'Tap it, scan it or type its ID. The right information opens up wherever care happens next.'],
     ['Made to enjoy', 'A plant, stickers or just levels', 'Teens pick the style that feels like them. Progress only ever goes up.'],
-    ['Trust built in', 'Private by design', 'Teens decide who sees what, every view is logged, and nothing is shown without a clear consent step.']
+    ['Trust built in', 'Private by design', 'Teens decide who sees what, every view is logged, and nothing beyond emergency basics is shown without the teen\'s okay.']
   ];
   var fl = $('#flips');
   fl.innerHTML = WHY.map(function (w) {
