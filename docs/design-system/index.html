@@ -26,7 +26,7 @@
   <div class="wrap nav-in">
     <a href="#top" aria-label="Folio design system, back to top" id="nav-wm"></a>
     <nav class="nav-links" aria-label="Sections" id="navlinks">
-      <a href="#rules">Rules</a><a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#elements">Elements</a><a href="#imagery">Imagery</a><a href="#components">Components</a><a href="#card">Card</a><a href="#levels">Levels</a><a href="#tokens">Tokens</a><a href="#access">Access and voice</a><a href="#flags">Decisions</a>
+      <a href="#rules">Rules</a><a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#elements">Elements</a><a href="#components">Components</a><a href="#card">Card</a><a href="#levels">Levels</a>
     </nav>
     <div class="tools">
       <button class="tool" id="t-theme" type="button" aria-pressed="false">Dark</button>
@@ -119,9 +119,8 @@
     </div>
   </div>
 
-  <p class="sub">Contrast, measured on Beige 100 <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· worked out live from the hex values</span></p>
+  <p class="sub">Pairs we use for text <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· ratios worked out live</span></p>
   <div class="cgrid" id="cgrid"></div>
-  <p class="note" style="margin-top:14px"><b>Honest flag:</b> Blue 100 and Blue 300 on beige are decoration only, never text. Beige 100 and Beige 300 are derived neutrals added next to the original brand colours, and the team has yet to confirm them as official.</p>
 
   <p class="sub">Status and voice</p>
   <div class="status-row" id="status"></div>
@@ -167,38 +166,13 @@
   <div class="cast" id="cast"></div>
   <p class="note" style="margin-top:16px"><b>Faceless on purpose, so anyone can see themselves.</b> Quiet, desaturated, always on paper. No stock smiles, no hospital stock photos, no photos of sick children. The red dot on Maya is her insulin pump, so the star stays the loudest thing in a layout.</p>
 
-  <p class="sub">Layering, back to front</p>
-  <div class="layers" id="layers"></div>
-  <p class="note" style="margin-top:14px">Text only ever sits on the torn beige sheet, never on a ribbon or a photo.</p>
-
-  <p class="sub">Cut shapes, tape and ribbon</p>
-  <div class="cuts" id="cuts"></div>
-
   <p class="sub">The star, in two forms <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· eight spokes, round ends, always #CE3B3B</span></p>
   <div class="card stars2" id="stars2"></div>
-
-  <p class="sub">Chips, tags and bubbles</p>
-  <div class="chipsx" id="chipsx"></div>
-
-  <p class="sub">Paper shadows <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· in the brand package. The app itself stays flat, see Decisions</span></p>
-  <div class="shadows" id="shadows"></div>
 
   <p class="sub">Data pieces</p>
   <div class="datap" id="datap"></div>
 </section>
 
-<!-- IMAGERY -->
-<section id="imagery" aria-labelledby="h-img">
-  <p class="eyebrow">04b · Imagery</p>
-  <h2 id="h-img">Hands, paper, <i>and no stock hospitals.</i></h2>
-  <p class="lede">Folio is about a young person taking over their own care, so the pictures show hands, handoffs and objects, not faces or waiting rooms. Photos are quiet, desaturated and always sit on paper.</p>
-  <p class="sub" style="margin-top:0">Three treatments</p>
-  <div class="treat" id="treat"></div>
-  <div class="grid g2" style="margin-top:28px;align-items:start">
-    <div class="card"><p class="lbl">What we show</p><ul class="rule-list" id="show"></ul></div>
-    <div class="card"><p class="lbl">What we avoid</p><ul class="rule-list avoid" id="avoid"></ul></div>
-  </div>
-</section>
 <!-- COMPONENTS -->
 <section id="components" aria-labelledby="h-comp">
   <p class="eyebrow">05 · Components</p>
@@ -231,9 +205,20 @@
     <div class="cardbox"><div class="zoomer" id="cardhost"></div></div>
     <div>
       <p class="lbl">Shape</p><div class="shapes" id="shapes"></div>
-      <p class="lbl" style="margin-top:22px">Side</p><div class="seg" id="sides"></div>
       <p class="note" style="margin-top:22px"><b id="shape-name">Star</b> <span id="shape-note"></span></p>
     </div>
+  </div>
+
+  <p class="sub">The Folio ID card, front and back</p>
+  <div class="cards4">
+    <figure><img src="img/card_front_green.png" alt="Folio ID card, green front, with the wordmark, Maya R. and a Folio ID number" width="330" height="210"><figcaption>Front, green</figcaption></figure>
+    <figure><img src="img/card_back_green.png" alt="Folio ID card, green back, with Your story, carried forward, Tap or scan to connect and a QR code" width="330" height="210"><figcaption>Back, green</figcaption></figure>
+    <figure><img src="img/card_front_cream.png" alt="Folio ID card, cream front" width="330" height="210"><figcaption>Front, cream</figcaption></figure>
+    <figure><img src="img/card_back_cream.png" alt="Folio ID card, cream back with a QR code" width="330" height="210"><figcaption>Back, cream</figcaption></figure>
+  </div>
+  <div class="idicon">
+    <div class="idt"><img src="img/paper_idcard.png" alt="Paper icon of a Folio ID card" width="236" height="201"></div>
+    <div><h3>The Folio ID paper icon</h3><p class="note" style="margin:0">The cut-paper card icon we use across the videos and slides to stand for the Folio card. Green tile, cream paper, always with a label.</p></div>
   </div>
 </section>
 
@@ -247,48 +232,6 @@
   <div class="lvl-detail card" id="lvl-detail" aria-live="polite"></div>
   <p class="sub">Five skill areas</p>
   <div class="areas" id="areas"></div>
-</section>
-
-<!-- TOKENS -->
-<section id="tokens" aria-labelledby="h-tok">
-  <p class="eyebrow">08 · Shape, space and motion</p>
-  <h2 id="h-tok">Rounded, roomy, <i>and calm.</i></h2>
-  <p class="lede">Flat at rest. Shadows only on things that float, like toasts and sheets.</p>
-  <p class="sub" style="margin-top:0">Radius</p><div class="radii" id="radii"></div>
-  <div class="grid g2" style="margin-top:8px;align-items:start">
-    <div><p class="sub">Space</p><div class="space" id="space"></div></div>
-    <div><p class="sub">Motion <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· click to play</span></p><div class="motion" id="motion"></div><p class="note" style="margin-top:14px"><b>Ease out</b> to enter, <b>ease in</b> to leave. A gentle overshoot is only for celebrating a level.</p></div>
-  </div>
-</section>
-
-<!-- ACCESS + VOICE -->
-<section id="access" aria-labelledby="h-acc">
-  <p class="eyebrow">09 · Accessibility and voice</p>
-  <h2 id="h-acc">Readable first. <i>Warm, direct,</i> never clinical.</h2>
-  <p class="lede">Accessibility is a baseline here, not a feature. Talk to the teen first and the parent second.</p>
-  <div class="acc">
-    <div class="card"><h3>48 px tap targets</h3><p class="note">Every tappable thing is at least 48 px. Dense lists can go to 40.</p><div class="target-demo"><div class="t">48</div><span class="note">Real size</span></div></div>
-    <div class="card"><h3>Icon plus words</h3><p class="note">Status is never colour alone.</p><div class="demo" style="margin-top:12px" id="acc-pills"></div></div>
-    <div class="card"><h3>Four text sizes</h3><p class="note">Default, Large, Extra large, set by a slider. Use the Large text button up top to see the whole page respond.</p></div>
-    <div class="card"><h3>Dark mode</h3><p class="note">Whole portal and app, same names and same roles. Lime becomes the primary action.</p></div>
-    <div class="card"><h3>Reduce motion</h3><p class="note">All transitions drop to near zero when the device asks for it.</p></div>
-    <div class="card"><h3>Plain words</h3><p class="note">Skip links on every surface, a visible focus ring, no medical jargon and no glucose numbers shown.</p></div>
-  </div>
-  <p class="sub">Voice, in practice <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· illustrative examples</span></p>
-  <div class="voice">
-    <div class="say"><b>Say this</b><p>Your clinic can see this the moment you tap your card.</p><p>You are on your own with this one. Nice work.</p></div>
-    <div class="not"><b>Not this</b><p>Authorized providers may access patient records via NFC.</p><p>Compliance with self-management protocols achieved.</p></div>
-  </div>
-</section>
-
-<!-- DECISIONS -->
-<section id="flags" aria-labelledby="h-flags">
-  <p class="eyebrow">10 · Where the build differs from the brand package</p>
-  <h2 id="h-flags">Honest about <i>what we changed, and why.</i></h2>
-  <p class="lede">The Figma brand package came first. The working prototype then went through testing, a design system v4 pass and a usability review. Where they differ, this is the call we made.</p>
-  <div class="flags" id="flagl"></div>
-  <p class="sub">Known limits from the brand package</p>
-  <ul class="limits" id="limits"></ul>
 </section>
 
 </main>
