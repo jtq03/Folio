@@ -51,7 +51,7 @@
 .fcard:is(.star, .heart, .cloud, .tag).back .qrbox { top: auto; transform: none; border-radius: 6px; }
 
 /* Star: five chubby points (inner radius half the outer). Largest safe square: 43% of the box, centred at 50% 55% */
-.fcard.star { aspect-ratio: 1; clip-path: polygon(50% 2.5%, 64.5% 32%, 97.1% 36.7%, 73.5% 59.6%, 79.1% 92%, 50% 76.8%, 20.9% 92%, 26.5% 59.6%, 2.9% 36.7%, 35.5% 32%); }
+.fcard.star { aspect-ratio: 1; --shape: polygon(50% 2.5%, 64.5% 32%, 97.1% 36.7%, 73.5% 59.6%, 79.1% 92%, 50% 76.8%, 20.9% 92%, 26.5% 59.6%, 2.9% 36.7%, 35.5% 32%); clip-path: var(--shape); }
 .fcard.star.front { padding: 30% 25% 26%; }
 .fcard.star .fc-brand .wordmark { font-size: clamp(.7rem, 6cqw, 1.1rem); }
 .fcard.star .fc-name { display: none; }
@@ -61,8 +61,8 @@
 /* Heart: two round lobes and a point (mask: two circles plus a 90 degree wedge tangent to them).
    Safe square: 36% of the box, centred at 50% 45% */
 .fcard.heart { aspect-ratio: 1;
-  -webkit-mask: radial-gradient(27.6% 27.6% at 30% 36%, #000 99%, transparent 100%), radial-gradient(27.6% 27.6% at 70% 36%, #000 99%, transparent 100%), conic-gradient(from -45deg at 50% 89.6%, #000 90deg, transparent 0) 0 100% / 100% 48% no-repeat;
-          mask: radial-gradient(27.6% 27.6% at 30% 36%, #000 99%, transparent 100%), radial-gradient(27.6% 27.6% at 70% 36%, #000 99%, transparent 100%), conic-gradient(from -45deg at 50% 89.6%, #000 90deg, transparent 0) 0 100% / 100% 48% no-repeat; }
+  --shape: radial-gradient(27.6% 27.6% at 30% 36%, #000 99%, transparent 100%), radial-gradient(27.6% 27.6% at 70% 36%, #000 99%, transparent 100%), conic-gradient(from -45deg at 50% 89.6%, #000 90deg, transparent 0) 0 100% / 100% 48% no-repeat;
+  -webkit-mask: var(--shape); mask: var(--shape); }
 .fcard.heart.front { padding: 22% 22% 34%; }
 .fcard.heart .fc-brand .wordmark { font-size: clamp(.7rem, 6cqw, 1.1rem); }
 .fcard.heart .fc-name { font-size: clamp(.6rem, 4.2cqw, .85rem); }
@@ -72,8 +72,8 @@
 /* Cloud: three bumps on a rounded base, landscape 1.35. Built from circles in a 135 x 100 grid
    (A 36,60 r24; B 64,42 r30; C 97,56 r24; base 24..111 x 52..88 with round ends). Safe square: 44 x 44 at 67.5,60 */
 .fcard.cloud { aspect-ratio: 1.35;
-  -webkit-mask: radial-gradient(17.8% 24% at 26.7% 60%, #000 99%, transparent 100%), radial-gradient(22.2% 30% at 47.4% 42%, #000 99%, transparent 100%), radial-gradient(17.8% 24% at 71.9% 56%, #000 99%, transparent 100%), radial-gradient(13.3% 18% at 17.8% 70%, #000 99%, transparent 100%), radial-gradient(13.3% 18% at 82.2% 70%, #000 99%, transparent 100%), linear-gradient(#000, #000) 50% 81.25% / 64.4% 36% no-repeat;
-          mask: radial-gradient(17.8% 24% at 26.7% 60%, #000 99%, transparent 100%), radial-gradient(22.2% 30% at 47.4% 42%, #000 99%, transparent 100%), radial-gradient(17.8% 24% at 71.9% 56%, #000 99%, transparent 100%), radial-gradient(13.3% 18% at 17.8% 70%, #000 99%, transparent 100%), radial-gradient(13.3% 18% at 82.2% 70%, #000 99%, transparent 100%), linear-gradient(#000, #000) 50% 81.25% / 64.4% 36% no-repeat; }
+  --shape: radial-gradient(17.8% 24% at 26.7% 60%, #000 99%, transparent 100%), radial-gradient(22.2% 30% at 47.4% 42%, #000 99%, transparent 100%), radial-gradient(17.8% 24% at 71.9% 56%, #000 99%, transparent 100%), radial-gradient(13.3% 18% at 17.8% 70%, #000 99%, transparent 100%), radial-gradient(13.3% 18% at 82.2% 70%, #000 99%, transparent 100%), linear-gradient(#000, #000) 50% 81.25% / 64.4% 36% no-repeat;
+  -webkit-mask: var(--shape); mask: var(--shape); }
 .fcard.cloud.front { padding: 15% 22% 12%; }
 .fcard.cloud .fc-brand .wordmark { font-size: clamp(.7rem, 5.4cqw, 1.1rem); }
 .fcard.cloud .fc-name { font-size: clamp(.6rem, 3.8cqw, .85rem); }
@@ -109,3 +109,24 @@
 .fcards .fcard:is(.star, .heart, .cloud, .tag) { align-self: center; }
 /* Patient app card: the rectangular shine would show outside a cut shape, so it is off for those shapes */
 .fa-float:has(.fcard:is(.star, .heart, .cloud, .tag)) .fa-shine { display: none; }
+
+
+/* ---------- Shaped cards, designed finish: a Blue 300 paper rim, a deep green inner shape with a soft Blue 300 disc
+   and a lime spark, so star, heart and cloud match the quality of the ID card and the tag. The inner shape is a
+   scaled copy of the outer one (same clip or mask), painted behind everything. Nothing is placed by it, so the QR
+   safe areas above are unchanged. Front and back share the finish. ---------- */
+.fcard:is(.star, .heart, .cloud).front, .fcard:is(.star, .heart, .cloud).back { background: var(--blue-300); }
+.fcard:is(.star, .heart, .cloud)::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; transform: scale(var(--rim, .9)); transform-origin: var(--origin, 50% 52%);
+  background:
+    radial-gradient(circle at var(--spark, 72% 30%), var(--lime) 0 2.1%, transparent 2.7%),
+    radial-gradient(circle at var(--disc, 76% 78%), rgba(146,175,215,.30) 0 30%, transparent 30.6%),
+    radial-gradient(circle at var(--disc2, 24% 24%), rgba(146,175,215,.14) 0 16%, transparent 16.6%),
+    var(--inner, var(--green-800)); }
+.fcard.star::before { clip-path: var(--shape); --origin: 50% 56%; --rim: .86; --spark: 50% 24%; }
+.fcard.heart::before, .fcard.cloud::before { -webkit-mask: var(--shape); mask: var(--shape); }
+.fcard.heart::before { --origin: 50% 50%; --rim: .88; --disc: 70% 74%; --disc2: 28% 26%; --spark: 76% 28%; }
+.fcard.cloud::before { --origin: 50% 56%; --rim: .9; --disc: 74% 72%; --disc2: 22% 34%; --spark: 62% 26%; }
+.fcard:is(.star, .heart, .cloud).back { --inner: var(--green-900); }
+.fcard:is(.star, .heart, .cloud).front > *, .fcard:is(.star, .heart, .cloud).back > * { position: relative; z-index: 1; }
+.fcard:is(.star, .heart, .cloud).back .qrbox { position: absolute; }
