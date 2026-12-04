@@ -7,10 +7,10 @@
 
   /* ---- 2. TEAM. Photos live in docs/about/img/team/<id>.jpg. buddy = which level plant sits beside each person. ---- */
   var TEAM = [
-    { id: 'jake', name: 'Jake Querin', first: 'Jake', initials: 'JQ', buddy: '07', tilt: '-1.5deg', url: 'https://www.linkedin.com/in/jake-querin-238054173/' },
-    { id: 'sam', name: 'Samantha Orr', first: 'Sam', initials: 'SO', buddy: '05', tilt: '1.2deg', url: 'https://www.linkedin.com/in/samantha-orr-386584269/' },
-    { id: 'lauren', name: 'Lauren Martin', first: 'Lauren', initials: 'LM', buddy: '03', tilt: '-1deg', url: 'https://www.linkedin.com/in/lauren-martin-b1701b267/' },
-    { id: 'amber', name: 'Amber Baiden', first: 'Amber', initials: 'AB', buddy: '09', tilt: '1.5deg', url: 'https://www.linkedin.com/in/amber-baiden/' }
+    { id: 'jake', name: 'Jake Querin', first: 'Jake', email: 'jtquerin@uwaterloo.ca', initials: 'JQ', buddy: '07', tilt: '-1.5deg', url: 'https://www.linkedin.com/in/jake-querin-238054173/' },
+    { id: 'sam', name: 'Samantha Orr', first: 'Sam', email: 's5orr@uwaterloo.ca', initials: 'SO', buddy: '05', tilt: '1.2deg', url: 'https://www.linkedin.com/in/samantha-orr-386584269/' },
+    { id: 'lauren', name: 'Lauren Martin', first: 'Lauren', email: 'l9martin@uwaterloo.ca', initials: 'LM', buddy: '03', tilt: '-1deg', url: 'https://www.linkedin.com/in/lauren-martin-b1701b267/' },
+    { id: 'amber', name: 'Amber Baiden', first: 'Amber', email: 'abaiden@uwaterloo.ca', initials: 'AB', buddy: '09', tilt: '1.5deg', url: 'https://www.linkedin.com/in/amber-baiden/' }
   ];
 
   /* ---- 3. QUOTES from our interviews (identified by role only, as our participants consented) ---- */
@@ -282,7 +282,9 @@
       '<img src="img/team/' + p.id + '.jpg" alt="Photo of ' + esc(p.name) + '" width="600" height="600" loading="lazy" onerror="this.remove()">' +
       '<span class="buddy" aria-hidden="true"><img src="' + IMG + p.buddy + '.jpg" alt="" width="120" height="120" loading="lazy"><em class="bubble">Hi, I\'m ' + esc(p.first) + '!</em></span></div>' +
       '<h3>' + esc(p.name) + '</h3>' +
-      '<a class="li" href="' + p.url + '" target="_blank" rel="noopener" aria-label="Say hi to ' + esc(p.name) + ' on LinkedIn (opens in a new tab)"><svg class="ic"><use href="#i-in"/></svg>Say hi on LinkedIn</a></article>';
+      '<div class="links">' +
+      '<a class="li" href="' + p.url + '" target="_blank" rel="noopener" aria-label="Say hi to ' + esc(p.name) + ' on LinkedIn (opens in a new tab)"><svg class="ic"><use href="#i-in"/></svg>LinkedIn</a>' +
+      '<a class="li li-mail" href="mailto:' + p.email + '" aria-label="Email ' + esc(p.name) + ' at ' + esc(p.email) + '"><svg class="ic"><use href="#i-mail"/></svg>Email ' + esc(p.first) + '</a></div></article>';
   }).join('');
 
   /* closing: ten plants grow left to right */

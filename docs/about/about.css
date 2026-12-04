@@ -298,7 +298,9 @@ a{color:var(--fg-2);text-underline-offset:3px}
 /* team: photo, plant buddy that says hi */
 .person{align-items:stretch;text-align:center}
 .person h3{margin:.2rem 0 1rem;font-size:1.7rem}
-.person .li{margin-top:auto}
+.person .links{margin-top:auto;display:grid;gap:8px}
+.person .li-mail{background:transparent;color:var(--fg-1);box-shadow:inset 0 0 0 2px var(--fg-1)}
+.person .li-mail:hover{background:var(--bg-sunken)}
 .photo{border-radius:50% 50% 50% 50%/55% 55% 45% 45%}
 .photo>img{object-position:50% 30%}
 .photo{overflow:visible;background:none}
