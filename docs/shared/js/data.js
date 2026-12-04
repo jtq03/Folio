@@ -820,7 +820,7 @@ window.Folio = window.Folio || {};
   };
   /* Card shapes offered in the portal, in picker order. 'rounded' (the ID card) is the default; old saved values
      (square, tab) and anything unknown render as the ID card, so no migration is needed. */
-  F.CARD_SHAPES = { star: 'Star', heart: 'Heart', cloud: 'Cloud', tag: 'Tag', rounded: 'ID card' };
+  F.CARD_SHAPES = { rounded: 'ID card', tag: 'Tag', star: 'Star', heart: 'Heart', cloud: 'Cloud' };
   F.cardShape = function (s) { return Object.prototype.hasOwnProperty.call(F.CARD_SHAPES, s) ? s : 'rounded'; };
   /* The shape of each printed trade-show tag */
   var TAG_SHAPE = { p8: 'star', p9: 'cloud', p10: 'heart', p11: 'tag' };

@@ -109,7 +109,7 @@ document.querySelectorAll('.switch input').forEach(function(i){i.addEventListene
 /* ---------- card ---------- */
 var p1=F.Store.sel.patient('p1');
 var NAT={star:304,heart:304,cloud:304,tag:216,rounded:300};
-var shape='star',side='front';
+var shape='rounded',side='front';
 function cardDraw(){var p=Object.assign({},p1,{card:Object.assign({},p1.card,{shape:shape,status:'active'})});
   $('#cardhost').style.width=NAT[shape]+'px';$('#cardhost').innerHTML=S(U.cardFace(p,side));
   $('#shape-name').textContent=F.CARD_SHAPES[shape];
