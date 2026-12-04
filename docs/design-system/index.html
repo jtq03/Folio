@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio design system</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="The Folio design system: logo, colour, type, paper elements, components, the Folio card, levels and accessibility. GBDA 402, Team 9.">
+<meta property="og:title" content="The Folio design system">
+<meta property="og:description" content="Logo, colour, type, paper elements, components, the card and levels, all live and interactive.">
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/css/tokens.css">
+<link rel="stylesheet" href="../shared/css/base.css">
+<link rel="stylesheet" href="../shared/css/paper.css">
+<link rel="stylesheet" href="../shared/css/card.css">
+<link rel="stylesheet" href="../shared/css/v4.css">
+<link rel="stylesheet" href="../app/stickers.css">
+<link rel="stylesheet" href="ds.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a href="#top" aria-label="Folio design system, back to top" id="nav-wm"></a>
+    <nav class="nav-links" aria-label="Sections" id="navlinks">
+      <a href="#rules">Rules</a><a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#elements">Elements</a><a href="#imagery">Imagery</a><a href="#components">Components</a><a href="#card">Card</a><a href="#levels">Levels</a><a href="#tokens">Tokens</a><a href="#access">Access and voice</a><a href="#flags">Decisions</a>
+    </nav>
+    <div class="tools">
+      <button class="tool" id="t-theme" type="button" aria-pressed="false">Dark</button>
+      <button class="tool" id="t-text" type="button" aria-pressed="false">Large text</button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+</header>
+
+<section class="hero" id="top" style="padding:0">
+  <div class="wrap hero-in">
+    <div>
+      <div id="hero-wm"></div>
+      <h1>The Folio <i>design system</i></h1>
+      <p>One kit for the logo, colour, type, paper elements, components and the card. Everything on this page is built from the same tokens and components as the working prototype, so it behaves the way the real thing does. Try the Dark and Large text buttons up top.</p>
+      <div class="hero-meta"><span>Your story, carried forward</span><span>Design system v4</span><span>GBDA 402 · Team 9</span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="paper2"></div><div class="paper"></div><div class="mk"><img src="img/levels_light.svg" alt="" style="filter:none"></div></div>
+  </div>
+</section>
+
+<main id="main" class="wrap">
+
+<!-- RULES -->
+<section id="rules" aria-labelledby="h-rules">
+  <p class="eyebrow">00 · Usage rules</p>
+  <h2 id="h-rules">Seven rules. <i>If a layout passes all seven, it is on brand.</i></h2>
+  <p class="lede">The short checklist from the Folio Brand Package. Everything below expands one of these.</p>
+  <div class="rules7" id="rules7"></div>
+</section>
+
+<!-- LOGO -->
+<section id="logo" aria-labelledby="h-logo">
+  <p class="eyebrow">01 · Logo and mascot</p>
+  <h2 id="h-logo">The wordmark leads. <i>The star is the spice.</i></h2>
+  <p class="lede">The wordmark goes first, everywhere there is room. The Levels mark takes over when space gets tight, and the f icon handles anything small. One red star per view, never more.</p>
+
+  <div class="grid logo-grid">
+    <div>
+      <div class="stage" id="stage" style="background:var(--beige-200)"><span id="stage-wm"></span><span class="lm" id="stage-tag" style="color:var(--green-500)">Your story, carried forward</span></div>
+      <div class="bgpick" role="group" aria-label="Background"><label>Try it on</label></div>
+    </div>
+    <div class="card">
+      <p class="lbl">Which mark, when</p>
+      <ul class="rule-list">
+        <li><span class="dot">1</span><div><b>Wordmark</b> is the default. Use it on every cover, header and page where there is room.</div></li>
+        <li><span class="dot">2</span><div><b>Levels mark</b> from 32 px up. It is the four stacked tiles and the star.</div></li>
+        <li><span class="dot">3</span><div><b>f icon</b> for avatars, favicons and anything under 48 px.</div></li>
+      </ul>
+      <div class="sizes" style="margin-top:22px"><figure><img src="img/levels_light.svg" width="64" alt=""><figcaption>Levels mark, 64</figcaption></figure><figure><img src="img/levels_light.svg" width="32" alt=""><figcaption>32 minimum</figcaption></figure><figure><img src="img/f_icon.svg" width="40" alt=""><figcaption>f icon</figcaption></figure><figure><img src="img/f_icon.svg" width="24" alt=""><figcaption>Favicon</figcaption></figure></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px;align-items:stretch">
+    <div class="card">
+      <p class="lbl">Clear space</p>
+      <div style="display:grid;place-items:center;padding:8px 0"><div class="clear"><span class="x" style="top:8px;left:50%;transform:translateX(-50%)">x</span><span class="x" style="bottom:8px;left:50%;transform:translateX(-50%)">x</span><span class="x" style="left:10px;top:50%;transform:translateY(-50%)">x</span><span class="x" style="right:10px;top:50%;transform:translateY(-50%)">x</span><div id="clear-wm" style="line-height:0"></div></div></div>
+      <p class="note" style="margin:14px 0 0"><b>x is the height of the o</b> in the wordmark, kept clear on every side.</p>
+    </div>
+    <div class="card">
+      <p class="lbl">Star and mascot</p>
+      <div class="stars" id="stars"></div>
+      <p class="note" style="margin:16px 0 0"><b>Red star</b> dots the i, marks alerts and the sign-off stamp. <b>Mascot</b> is the star with a face: teen app and the card only, never on clinical screens. Red is for these two and nothing else.</p>
+    </div>
+  </div>
+
+  <p class="sub">Never do this</p>
+  <div class="donts" id="donts"></div>
+</section>
+
+<!-- COLOUR -->
+<section id="colour" aria-labelledby="h-colour">
+  <p class="eyebrow">02 · Colour</p>
+  <h2 id="h-colour">Beige replaces white. <i>Red is a spice,</i> never a background.</h2>
+  <p class="lede">Click any swatch to copy its hex. Every pair of colours used for text has been checked, and you can test your own below.</p>
+  <div class="tabs" role="tablist" id="ctabs"></div>
+  <div class="sws" id="sws"></div>
+
+  <p class="sub">Contrast checker</p>
+  <div class="card checker">
+    <div class="pick">
+      <label>Text colour<select id="fg"></select></label>
+      <label>Background<select id="bg"></select></label>
+      <div><p class="lbl" style="margin-bottom:8px">Pairs the prototype uses</p><div class="pairs" id="pairs"></div></div>
+    </div>
+    <div class="preview" id="prev">
+      <div class="big">Your story, carried forward</div>
+      <div>Each level unlocks a bit more independence.</div>
+      <div style="display:flex;align-items:center;gap:20px;margin-top:10px;flex-wrap:wrap"><div class="ratio" id="ratio">0</div><div class="badges" id="badges"></div></div>
+    </div>
+  </div>
+
+  <p class="sub">Contrast, measured on Beige 100 <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· worked out live from the hex values</span></p>
+  <div class="cgrid" id="cgrid"></div>
+  <p class="note" style="margin-top:14px"><b>Honest flag:</b> Blue 100 and Blue 300 on beige are decoration only, never text. Beige 100 and Beige 300 are derived neutrals added next to the original brand colours, and the team has yet to confirm them as official.</p>
+
+  <p class="sub">Status and voice</p>
+  <div class="status-row" id="status"></div>
+</section>
+
+<!-- TYPE -->
+<section id="type" aria-labelledby="h-type">
+  <p class="eyebrow">03 · Typography</p>
+  <h2 id="h-type">Two voices, <i>one page.</i></h2>
+  <p class="lede">Fraunces carries headlines and anything with a human voice. Figtree does everything else. Sentence case always, with one or two italic words in a headline.</p>
+  <div class="specimen">
+    <div class="sunk"><p class="lbl">Fraunces · headlines, 24 px and up</p><div class="aa" style="font-family:var(--font-display);font-weight:600">Aa <i style="font-weight:400">Gg</i> 12</div><p>SemiBold, Regular, Italic</p></div>
+    <div class="sunk"><p class="lbl">Figtree · everything else</p><div class="aa" style="font-weight:600">Aa Gg 12</div><p>Medium, SemiBold, Bold</p></div>
+  </div>
+  <p class="sub">Try it</p>
+  <div class="card tester">
+    <textarea id="tt" rows="1" aria-label="Sample text">Meet Folio</textarea>
+    <div class="ctrls">
+      <div class="tabs" style="margin:0" role="group" aria-label="Typeface"><button type="button" id="f-d" aria-pressed="true">Fraunces</button><button type="button" id="f-u" aria-pressed="false">Figtree</button></div>
+      <label>Size <input type="range" id="ts" min="14" max="96" value="64"><output id="tso">64 px</output></label>
+      <label>Weight <input type="range" id="tw" min="400" max="700" step="100" value="600"><output id="two">600</output></label>
+    </div>
+    <div class="sample" id="sample" style="font-family:var(--font-display);font-size:64px;font-weight:600">Meet Folio</div>
+  </div>
+  <p class="sub">The scale</p>
+  <div class="scale" id="scale"></div>
+  <p class="note" style="margin-top:18px"><b>Rules:</b> sentence case. Fraunces only at 24 px and up. Body is 16 px or larger. Lines run 45 to 75 characters.</p>
+</section>
+
+<!-- ELEMENTS -->
+<section id="elements" aria-labelledby="h-el">
+  <p class="eyebrow">04 · Brand elements</p>
+  <h2 id="h-el">Cut paper, taped down. <i>Handmade, calm, never glossy.</i></h2>
+  <p class="lede">The look is paper: textures, torn edges, a bit of tape and a ribbon, and one red star. Nothing glossy, nothing that looks like a hospital.</p>
+  <p class="sub" style="margin-top:0">Paper and torn edges</p>
+  <div class="tex" id="tex"></div>
+  <p class="sub">Paper icons <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· illustrative, 64 px minimum, always paired with a label</span></p>
+  <div class="pi" id="pi"></div><div class="pi-name" id="pi-name" aria-live="polite">Tap an icon</div>
+  <p class="sub">UI icons <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· rounded line, 24 px grid, 2 px stroke</span></p>
+  <div class="ui-icons" id="uiicons"></div>
+  <p class="note" style="margin-top:14px">UI icons and paper icons are separate sets. Never mix both in one row.</p>
+  <p class="sub">The paper-cut cast</p>
+  <div class="cast" id="cast"></div>
+  <p class="note" style="margin-top:16px"><b>Faceless on purpose, so anyone can see themselves.</b> Quiet, desaturated, always on paper. No stock smiles, no hospital stock photos, no photos of sick children. The red dot on Maya is her insulin pump, so the star stays the loudest thing in a layout.</p>
+
+  <p class="sub">Layering, back to front</p>
+  <div class="layers" id="layers"></div>
+  <p class="note" style="margin-top:14px">Text only ever sits on the torn beige sheet, never on a ribbon or a photo.</p>
+
+  <p class="sub">Cut shapes, tape and ribbon</p>
+  <div class="cuts" id="cuts"></div>
+
+  <p class="sub">The star, in two forms <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· eight spokes, round ends, always #CE3B3B</span></p>
+  <div class="card stars2" id="stars2"></div>
+
+  <p class="sub">Chips, tags and bubbles</p>
+  <div class="chipsx" id="chipsx"></div>
+
+  <p class="sub">Paper shadows <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· in the brand package. The app itself stays flat, see Decisions</span></p>
+  <div class="shadows" id="shadows"></div>
+
+  <p class="sub">Data pieces</p>
+  <div class="datap" id="datap"></div>
+</section>
+
+<!-- IMAGERY -->
+<section id="imagery" aria-labelledby="h-img">
+  <p class="eyebrow">04b · Imagery</p>
+  <h2 id="h-img">Hands, paper, <i>and no stock hospitals.</i></h2>
+  <p class="lede">Folio is about a young person taking over their own care, so the pictures show hands, handoffs and objects, not faces or waiting rooms. Photos are quiet, desaturated and always sit on paper.</p>
+  <p class="sub" style="margin-top:0">Three treatments</p>
+  <div class="treat" id="treat"></div>
+  <div class="grid g2" style="margin-top:28px;align-items:start">
+    <div class="card"><p class="lbl">What we show</p><ul class="rule-list" id="show"></ul></div>
+    <div class="card"><p class="lbl">What we avoid</p><ul class="rule-list avoid" id="avoid"></ul></div>
+  </div>
+</section>
+<!-- COMPONENTS -->
+<section id="components" aria-labelledby="h-comp">
+  <p class="eyebrow">05 · Components</p>
+  <h2 id="h-comp">Flat surfaces. <i>Pill buttons.</i> 48 px targets.</h2>
+  <p class="lede">These are the real prototype components, not pictures of them. Click, tab and toggle away. One primary action per screen.</p>
+  <div class="grid g2" style="align-items:start">
+    <div class="card"><p class="lbl">Buttons</p>
+      <div class="demo"><button class="btn btn-primary">Start visit</button><button class="btn btn-cta">Sign off Level 5</button><button class="btn">Not now</button><button class="btn btn-quiet">Skip</button><button class="btn btn-danger">Delete</button><button class="btn" disabled>Disabled</button></div>
+      <p class="lbl" style="margin-top:26px">Inputs and controls</p>
+      <div class="demo"><input class="field" placeholder="Search patients" aria-label="Search patients"></div>
+      <div class="demo" style="gap:22px"><label class="srow"><span class="switch"><input type="checkbox" checked><span class="track"></span></span>Share with my care team</label><label class="srow"><span class="switch"><input type="checkbox"><span class="track"></span></span>Remind me</label></div>
+      <div class="demo" id="chips"></div>
+      <div class="demo"><div class="seg" id="seg"></div></div>
+    </div>
+    <div class="card"><p class="lbl">Skill status and flags</p>
+      <div class="demo" id="pills"></div><div class="demo" id="vis"></div>
+      <p class="lbl" style="margin-top:26px">Sign-off stamp</p><div class="demo" id="stamp"></div>
+      <p class="lbl" style="margin-top:26px">Callouts</p>
+      <div class="callouts"><div class="callout" style="background:var(--voice-patient)"><b>Patient: Maya</b>I get anxious in new clinics. Please explain what you are doing.</div><div class="callout" style="background:var(--voice-care-team)"><b>Peds team: Dr. Okafor</b>Likes a parent in the room for big decisions.</div><div class="allergy" id="allergy"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CARD -->
+<section id="card" aria-labelledby="h-card">
+  <p class="eyebrow">06 · The Folio card</p>
+  <h2 id="h-card">Five shapes, one code. <i>The teen picks the shape.</i></h2>
+  <p class="lede">The shape is personal. The Folio ID and the QR code never change, so any adult clinic can read it the same way.</p>
+  <div class="cardstage">
+    <div class="cardbox"><div class="zoomer" id="cardhost"></div></div>
+    <div>
+      <p class="lbl">Shape</p><div class="shapes" id="shapes"></div>
+      <p class="lbl" style="margin-top:22px">Side</p><div class="seg" id="sides"></div>
+      <p class="note" style="margin-top:22px"><b id="shape-name">Star</b> <span id="shape-note"></span></p>
+    </div>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section id="levels" aria-labelledby="h-lvl">
+  <p class="eyebrow">07 · Levels and skills</p>
+  <h2 id="h-lvl">Ten steps, five phases, <i>40 skills.</i></h2>
+  <p class="lede">Each level unlocks a bit more independence. Pick a level to see its plant, what it means and the skills behind it. The plant only ever grows. It never shrinks.</p>
+  <div class="lvl" id="lvl" role="group" aria-label="Levels"></div>
+  <div class="phases" id="phases"></div>
+  <div class="lvl-detail card" id="lvl-detail" aria-live="polite"></div>
+  <p class="sub">Five skill areas</p>
+  <div class="areas" id="areas"></div>
+</section>
+
+<!-- TOKENS -->
+<section id="tokens" aria-labelledby="h-tok">
+  <p class="eyebrow">08 · Shape, space and motion</p>
+  <h2 id="h-tok">Rounded, roomy, <i>and calm.</i></h2>
+  <p class="lede">Flat at rest. Shadows only on things that float, like toasts and sheets.</p>
+  <p class="sub" style="margin-top:0">Radius</p><div class="radii" id="radii"></div>
+  <div class="grid g2" style="margin-top:8px;align-items:start">
+    <div><p class="sub">Space</p><div class="space" id="space"></div></div>
+    <div><p class="sub">Motion <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· click to play</span></p><div class="motion" id="motion"></div><p class="note" style="margin-top:14px"><b>Ease out</b> to enter, <b>ease in</b> to leave. A gentle overshoot is only for celebrating a level.</p></div>
+  </div>
+</section>
+
+<!-- ACCESS + VOICE -->
+<section id="access" aria-labelledby="h-acc">
+  <p class="eyebrow">09 · Accessibility and voice</p>
+  <h2 id="h-acc">Readable first. <i>Warm, direct,</i> never clinical.</h2>
+  <p class="lede">Accessibility is a baseline here, not a feature. Talk to the teen first and the parent second.</p>
+  <div class="acc">
+    <div class="card"><h3>48 px tap targets</h3><p class="note">Every tappable thing is at least 48 px. Dense lists can go to 40.</p><div class="target-demo"><div class="t">48</div><span class="note">Real size</span></div></div>
+    <div class="card"><h3>Icon plus words</h3><p class="note">Status is never colour alone.</p><div class="demo" style="margin-top:12px" id="acc-pills"></div></div>
+    <div class="card"><h3>Four text sizes</h3><p class="note">Default, Large, Extra large, set by a slider. Use the Large text button up top to see the whole page respond.</p></div>
+    <div class="card"><h3>Dark mode</h3><p class="note">Whole portal and app, same names and same roles. Lime becomes the primary action.</p></div>
+    <div class="card"><h3>Reduce motion</h3><p class="note">All transitions drop to near zero when the device asks for it.</p></div>
+    <div class="card"><h3>Plain words</h3><p class="note">Skip links on every surface, a visible focus ring, no medical jargon and no glucose numbers shown.</p></div>
+  </div>
+  <p class="sub">Voice, in practice <span style="letter-spacing:.06em;text-transform:none;font-weight:600">· illustrative examples</span></p>
+  <div class="voice">
+    <div class="say"><b>Say this</b><p>Your clinic can see this the moment you tap your card.</p><p>You are on your own with this one. Nice work.</p></div>
+    <div class="not"><b>Not this</b><p>Authorized providers may access patient records via NFC.</p><p>Compliance with self-management protocols achieved.</p></div>
+  </div>
+</section>
+
+<!-- DECISIONS -->
+<section id="flags" aria-labelledby="h-flags">
+  <p class="eyebrow">10 · Where the build differs from the brand package</p>
+  <h2 id="h-flags">Honest about <i>what we changed, and why.</i></h2>
+  <p class="lede">The Figma brand package came first. The working prototype then went through testing, a design system v4 pass and a usability review. Where they differ, this is the call we made.</p>
+  <div class="flags" id="flagl"></div>
+  <p class="sub">Known limits from the brand package</p>
+  <ul class="limits" id="limits"></ul>
+</section>
+
+</main>
+
+<footer><div class="wrap ft"><div id="ft-wm"></div><p>The Folio design system, v4. Built from the working prototype and the Folio Brand Package. GBDA 402, Team 9, December 2026.</p></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="../shared/js/data.js"></script>
+<script src="../shared/js/config.js"></script>
+<script src="../shared/js/store.js"></script>
+<script src="../shared/js/vendor/qrcode.js"></script>
+<script src="../shared/js/ui.js"></script>
+<script src="../app/stickers.js"></script>
+<script src="ds.js"></script>
+</body>
+</html>

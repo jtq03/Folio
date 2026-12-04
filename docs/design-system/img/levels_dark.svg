@@ -1,0 +1,9 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logomark/Levels/Dark">
+<rect id="sheet 1" x="8" y="132" width="110" height="54" rx="8" fill="#5A7684" stroke-width="4" stroke="#1F2F16"/>
+<rect id="sheet 2" x="30" y="106" width="110" height="54" rx="8" fill="#92AFD7" stroke-width="4" stroke="#1F2F16"/>
+<rect id="sheet 3" x="52" y="80" width="110" height="54" rx="8" fill="#C5D1EB" stroke-width="4" stroke="#1F2F16"/>
+<rect id="sheet 4" x="74" y="54" width="110" height="54" rx="8" fill="#F0E3CE" stroke-width="4" stroke="#1F2F16"/>
+<path id="star" d="M170 26V74M146 50H194M153.03 33.0296L186.97 66.9704M186.97 33.0296L153.03 66.9704" stroke-width="11" stroke-linecap="round" stroke="#CE3B3B"/>
+</g>
+</svg>
