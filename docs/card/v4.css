@@ -128,3 +128,11 @@ html[data-motion="reduce"] .wait-dots i { animation: none; opacity: .6; }
 .tr-chip { vertical-align: middle; margin-left: .25rem; }
 .gl-v .tr-chip { font-size: .75rem; }
 .gl-i:target, .gl-i:focus { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Demo skip (demo mode only): a small button under the request form with a hover and focus tooltip */
+.demo-skip-wrap { position: relative; display: flex; justify-content: center; margin: .25rem 0 1.25rem; }
+.demo-skip { font: inherit; font-size: .8125rem; font-weight: 600; padding: .35rem .8rem; min-height: 2.25rem; border-radius: 999px; border: 1px dashed currentColor; background: transparent; color: var(--text-muted, var(--muted, inherit)); cursor: pointer; }
+.demo-skip:hover, .demo-skip:focus-visible { color: var(--text, inherit); border-style: solid; }
+.demo-skip-tip { position: absolute; top: calc(100% + .4rem); left: 50%; transform: translateX(-50%); width: min(20rem, 86vw); padding: .6rem .75rem; border-radius: 10px; background: var(--surface-raised, #fff); color: var(--text, #1a1a1a); border: 1px solid currentColor; font-size: .8125rem; line-height: 1.4; text-align: left; box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s; z-index: 5; }
+.demo-skip-wrap:hover .demo-skip-tip, .demo-skip:focus-visible + .demo-skip-tip { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .demo-skip-tip { transition: none; } }

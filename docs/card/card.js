@@ -182,6 +182,7 @@
         <input id="vw" name="who" type="text" autocomplete="name" maxlength="80" value="${val}" placeholder="Dr. Rivera, Westside Clinic" aria-required="true" aria-describedby="vw-err">
         <p class="iderr" id="vw-err" role="alert" aria-live="polite"></p>
         <p class="row" style="justify-content:center;gap:.75rem;margin:.6rem 0 0"><button class="btn btn-primary">Send request</button><button type="button" class="btn" data-action="consentDecline">Not now</button></p></form>
+      ${demo ? h`<p class="demo-skip-wrap"><button type="button" class="demo-skip" data-action="demoSkip" aria-describedby="demo-skip-tip">Demo skip</button><span class="demo-skip-tip" id="demo-skip-tip" role="tooltip">Demo only. Skips the request and the patient's approval so you can see the profile right away. A real card always asks the patient first.</span></p>` : ''}
       ${emergencyBand(p)}</main>`;
   }
   function waitingPage(p) {
@@ -216,6 +217,13 @@
     viewer = v; sendReq();
   };
   F.actions.resendRequest = function () { sendReq(); };
+  /* Demo only: send the request and answer it as the patient in one step. Same record change as Approve (demo), so the visit is still logged. */
+  F.actions.demoSkip = function () {
+    if (!demo || !pending) return;
+    var inp = document.getElementById('vw'), v = inp && String(inp.value || '').trim().slice(0, 80);
+    viewer = v || viewer || 'Demo clinician, Folio team';
+    sendReq(); setStatus(pending.p.id, 'approved');
+  };
 
   /* The patient said yes: start the session (this is when the visit is logged) and open the profile.
      The session length follows the time the patient was told (until), and is written back if the patient's app did not set it. */
