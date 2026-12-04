@@ -111,22 +111,23 @@
 .fa-float:has(.fcard:is(.star, .heart, .cloud, .tag)) .fa-shine { display: none; }
 
 
-/* ---------- Shaped cards, designed finish: a Blue 300 paper rim, a deep green inner shape with a soft Blue 300 disc
+/* ---------- Shaped cards, designed finish: a deep green shape with a soft Blue 300 disc
    and a lime spark, so star, heart and cloud match the quality of the ID card and the tag. The inner shape is a
    scaled copy of the outer one (same clip or mask), painted behind everything. Nothing is placed by it, so the QR
    safe areas above are unchanged. Front and back share the finish. ---------- */
-.fcard:is(.star, .heart, .cloud).front, .fcard:is(.star, .heart, .cloud).back { background: var(--blue-300); }
+.fcard:is(.star, .heart, .cloud).front { background: var(--green-800); }
+.fcard:is(.star, .heart, .cloud).back { background: var(--green-900); }
 .fcard:is(.star, .heart, .cloud)::before {
-  content: ""; position: absolute; inset: 0; z-index: 0; transform: scale(var(--rim, .9)); transform-origin: var(--origin, 50% 52%);
+  content: ""; position: absolute; inset: 0; z-index: 0; 
   background:
     radial-gradient(circle at var(--spark, 72% 30%), var(--lime) 0 2.1%, transparent 2.7%),
     radial-gradient(circle at var(--disc, 76% 78%), rgba(146,175,215,.30) 0 30%, transparent 30.6%),
     radial-gradient(circle at var(--disc2, 24% 24%), rgba(146,175,215,.14) 0 16%, transparent 16.6%),
     var(--inner, var(--green-800)); }
-.fcard.star::before { clip-path: var(--shape); --origin: 50% 56%; --rim: .86; --spark: 50% 24%; }
+.fcard.star::before { clip-path: var(--shape); --spark: 50% 24%; }
 .fcard.heart::before, .fcard.cloud::before { -webkit-mask: var(--shape); mask: var(--shape); }
-.fcard.heart::before { --origin: 50% 50%; --rim: .88; --disc: 70% 74%; --disc2: 28% 26%; --spark: 76% 28%; }
-.fcard.cloud::before { --origin: 50% 56%; --rim: .9; --disc: 74% 72%; --disc2: 22% 34%; --spark: 62% 26%; }
+.fcard.heart::before { --disc: 70% 74%; --disc2: 28% 26%; --spark: 76% 28%; }
+.fcard.cloud::before { --disc: 74% 72%; --disc2: 22% 34%; --spark: 62% 26%; }
 .fcard:is(.star, .heart, .cloud).back { --inner: var(--green-900); }
 .fcard:is(.star, .heart, .cloud).front > *, .fcard:is(.star, .heart, .cloud).back > * { position: relative; z-index: 1; }
 .fcard:is(.star, .heart, .cloud).back .qrbox { position: absolute; }
