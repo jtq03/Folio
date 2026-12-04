@@ -220,6 +220,6 @@ var links=[].slice.call(document.querySelectorAll('#navlinks a'));
 var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
 function onScroll(){var h=document.documentElement,p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);$('#bar').style.width=(p*100)+'%';
   var y=window.scrollY+120,on=-1;secs.forEach(function(s,i){if(s.offsetTop<=y)on=i});links.forEach(function(a,i){a.classList.toggle('on',i===on)});
-  if(on>-1&&window.innerWidth>820){links[on].scrollIntoView({block:'nearest',inline:'center'})}}
+  if(on>-1&&window.innerWidth>820){var nl=$('#navlinks'),a=links[on];nl.scrollLeft=a.offsetLeft-(nl.clientWidth-a.offsetWidth)/2}}
 window.addEventListener('scroll',onScroll,{passive:true});onScroll();
 })();
